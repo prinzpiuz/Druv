@@ -60,6 +60,7 @@ services:
       - 8000:8000 # gluetun
       - 5055:5055 # jellyseer
       - 5030:5030 # slskd
+      - 8084:8084 # shelfmark
     env_file:
       - .env
     networks:
@@ -319,6 +320,42 @@ services:
         condition: service_healthy
       navidrome:
         condition: service_started
+  # Book and audiobook search and downloads (docs/books.md). Behind the VPN, like
+  # the download clients it drives (Prowlarr, qBittorrent, slskd: all on localhost).
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark:${SHELFMARK_VERSION:?set in version.env}
+    container_name: shelfmark
+    logging: *default-logging
+    restart: unless-stopped
+    # The image ships Chromium for Cloudflare checks on direct web downloads only
+    # (not Prowlarr, slskd or IRC). Shelfmark needs about 2 GB while it runs; the
+    # cap keeps a spike from starving the 10 GB host.
+    mem_limit: 2g
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ}
+      # Ebooks go to Calibre-Web-Automated's ingest folder, which imports and
+      # removes them, so they are copied, not hardlinked.
+      - INGEST_DIR=/data/media/books/ingest
+      - HARDLINK_TORRENTS=false
+      # Audiobooks go straight into the Audiobookshelf library. Torrents are
+      # hardlinked there (same disk), so they keep seeding.
+      - DESTINATION_AUDIOBOOK=/data/media/books/audiobooks
+      - LIBRARY_CHECK_AUDIOBOOKSHELF_ENABLED=true
+      - AUDIOBOOKSHELF_URL=http://${AUDIOBOOKSHELF_IPV4_ADDR:?set in .env}:80
+      - AUDIOBOOKSHELF_TOKEN=${SHELFMARK_AUDIOBOOKSHELF_TOKEN:-}
+    volumes:
+      - /configs/shelfmark:/config
+      # The same /data path as qBittorrent, so torrent paths match. It also holds
+      # the book folders and the Calibre library (for "already owned" checks).
+      - /data:/data
+    network_mode: service:gluetun
+    env_file:
+      - .env
+    depends_on:
+      gluetun:
+        condition: service_healthy
   swurApp:
     image: owlcaribou/swurapp@${SWURAPP_DIGEST:?set in version.env}
     container_name: sonarrWatchUntilRelease
