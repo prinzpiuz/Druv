@@ -13,15 +13,22 @@ services:
     restart: unless-stopped
     ports:
       - 8585:80
+    # Book folders (docs/books.md): audiobooks/ and podcasts/ for Audiobookshelf,
+    # ebooks/ and ingest/ for Calibre-Web-Automated. Each app sees only its own.
     volumes:
-      - /data/media/books:/audiobooks
-      - /data/media/books:/podcasts
+      - /data/media/books/audiobooks:/audiobooks
+      - /data/media/books/podcasts:/podcasts
       - /configs/audiobookshelf:/config
-      - /data/media/books/audiobookshelf:/metadata
+      # Covers, cache and Audiobookshelf's own backups. Not a library folder.
+      - /data/audiobookshelf/metadata:/metadata
     environment:
       - TZ=${TZ}
     env_file:
       - .env
+    networks:
+      default:
+        # Fixed, so Shelfmark (in gluetun's network) can reach it by IP.
+        ipv4_address: ${AUDIOBOOKSHELF_IPV4_ADDR}
   jellyfin:
     image: jellyfin/jellyfin:${JELLYFIN_VERSION:?set in version.env}
     container_name: jellyfin
