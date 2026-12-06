@@ -91,6 +91,7 @@ From my homelab, I have made a few services available to the public under [prinz
 | [Navidrome](https://www.navidrome.org/) | Music streaming server | /configs |
 | [slskd](https://github.com/slskd/slskd) | Soulseek client, runs through Gluetun. Shares the music library read-only, except `Discovery/` | /configs |
 | [Soulbeet](https://github.com/terry90/soulbeet) | Music downloader and tagger (slskd + beets) | /configs |
+| [Shelfmark](https://github.com/calibrain/shelfmark) | Book and audiobook search and downloads (Prowlarr, qBittorrent, slskd), runs through Gluetun. [docs/books.md](docs/books.md) | /configs |
 | [Feishin](https://github.com/jeffvli/feishin) | Web music player for Navidrome, at mplay.prinzpiuz.in | none |
 | navidrome-plugins | One-shot: installs the plugins in [plugins.txt](arr/navidrome/plugins.txt) | /configs |
 | [music-sync](arr/music-sync/) | Every 6 h: adds new YouTube Music likes to a `Liked` playlist, downloads missing playlist songs and FLAC upgrades through Soulseek, reports to Telegram | /configs |
@@ -155,6 +156,7 @@ How it works, its files and settings, and troubleshooting: [docs/music-sync.md](
 | Name | Description | Config |
 |------|-------------|--------|
 | [Audiobookshelf](https://www.audiobookshelf.org/) | Audiobooks streaming server | /configs |
+| [Calibre-Web-Automated](https://github.com/crocodilestick/Calibre-Web-Automated) | Ebook library: auto import, metadata, OPDS and KOReader sync for the Kindle. Tailscale only. [docs/books.md](docs/books.md) | /configs |
 | [Jellyfin](https://jellyfin.org/) | Media server | /configs |
 | Jelly Music App | Music player for Jellyfin | none |
 | [Seerr](https://github.com/seerr-team/seerr) | Request manager for Jellyfin | /configs |

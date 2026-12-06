@@ -29,6 +29,29 @@ services:
       default:
         # Fixed, so Shelfmark (in gluetun's network) can reach it by IP.
         ipv4_address: ${AUDIOBOOKSHELF_IPV4_ADDR}
+  # Ebook library: imports from ingest/, fetches metadata, serves OPDS and
+  # KOReader progress sync to the Kindle. Reached over Tailscale only.
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:${CALIBRE_WEB_AUTOMATED_VERSION:?set in version.env}
+    container_name: calibre-web-automated
+    logging: *default-logging
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ}
+      # Optional: Hardcover as a metadata provider (hardcover.app/account/api).
+      - HARDCOVER_TOKEN=${HARDCOVER_TOKEN:-}
+    ports:
+      - 8083:8083
+    volumes:
+      - /configs/calibre-web-automated:/config
+      # Files dropped here are imported and then REMOVED. Shelfmark downloads here.
+      - /data/media/books/ingest:/cwa-book-ingest
+      # The Calibre library (metadata.db and the books). CWA creates it if empty.
+      - /data/media/books/ebooks:/calibre-library
+    env_file:
+      - .env
   jellyfin:
     image: jellyfin/jellyfin:${JELLYFIN_VERSION:?set in version.env}
     container_name: jellyfin
