@@ -10,15 +10,6 @@ include:
   - path: ./blotils/docker-compose.yml
   - path: ./priceStalker/docker-compose.yml
 services:
-  qdrant:
-    image: qdrant/qdrant:${QDRANT_VERSION:?set in version.env}
-    container_name: qdrant
-    logging: *default-logging
-    restart: unless-stopped
-    ports:
-      - 6333:6333
-    volumes:
-      - /data/qdrant_storage:/qdrant/storage:z
   bentopdf:
     image: ghcr.io/alam00000/bentopdf-simple:${BENTOPDF_VERSION:?set in version.env}
     container_name: bentopdf
