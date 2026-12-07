@@ -247,12 +247,6 @@
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8085
         server: druv-docker
         container: bentopdf
-    - Qdrant:
-        icon: https://qdrant.tech/img/qdrant-logo.svg
-        href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:6333/dashboard
-        ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:6333/dashboard
-        server: druv-docker
-        container: qdrant
     - Location:
         icon: https://dawarich.app/img/logo.svg
         href: https://timeline.prinzpiuz.in
