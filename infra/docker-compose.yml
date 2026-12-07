@@ -57,6 +57,30 @@ services:
       - .env
     networks:
       - ${NETWORK_NAME}
+  # Shared PostgreSQL for homelab apps: one database and role per app.
+  # Miniflux is the first; docs/feeds.md shows how to add another.
+  # Not named "postgres": PriceStalker already has a service by that name, and
+  # all stacks merge into one project and share one network.
+  shared-postgres:
+    image: postgres:${POSTGRES_VERSION:?set in version.env}
+    container_name: shared-postgres
+    logging: *default-logging
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_ADMIN_PASSWORD:?set in .env}
+      - MINIFLUX_DB_PASSWORD=${MINIFLUX_DB_PASSWORD:?set in .env}
+    volumes:
+      # Postgres 18 images keep data in /var/lib/postgresql/18/docker.
+      - /data/postgres:/var/lib/postgresql
+      - ./shared-postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ${NETWORK_NAME}
   myspeed:
     image: germannewsmaker/myspeed:${MYSPEED_VERSION:?set in version.env}
     container_name: mySpeed
