@@ -34,6 +34,58 @@ services:
       - LD_CSRF_TRUSTED_ORIGINS=https://bookmarks.prinzpiuz.in
       # Seconds. A large Raindrop import can take longer than the 60 s default.
       - LD_REQUEST_TIMEOUT=300
+  # Feed reader, public at feed.prinzpiuz.in. Database on shared-postgres
+  # (infra stack). See docs/feeds.md.
+  miniflux:
+    image: ghcr.io/miniflux/miniflux:${MINIFLUX_VERSION:?set in version.env}
+    container_name: miniflux
+    logging: *default-logging
+    restart: unless-stopped
+    ports:
+      - 8092:8080
+    environment:
+      - DATABASE_URL=postgres://miniflux:${MINIFLUX_DB_PASSWORD:?set in .env}@shared-postgres/miniflux?sslmode=disable
+      - RUN_MIGRATIONS=1
+      - CREATE_ADMIN=1
+      - ADMIN_USERNAME=${MINIFLUX_ADMIN_USERNAME:?set in .env}
+      - ADMIN_PASSWORD=${MINIFLUX_ADMIN_PASSWORD:?set in .env}
+      - BASE_URL=https://feed.prinzpiuz.in
+      # rss-bridge and rsshub are on the Docker network; Miniflux refuses
+      # private addresses unless this is on.
+      - FETCHER_ALLOW_PRIVATE_NETWORKS=1
+      - POLLING_FREQUENCY=30
+    healthcheck:
+      test: ["CMD", "/usr/bin/miniflux", "-healthcheck", "auto"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      shared-postgres:
+        condition: service_healthy
+  # Feeds for sites without RSS (CSS-selector and XPath bridges) and Twitch.
+  # Tailscale only; Miniflux reads it at http://rss-bridge.
+  rss-bridge:
+    image: rssbridge/rss-bridge:${RSS_BRIDGE_VERSION:?set in version.env}
+    container_name: rss-bridge
+    logging: *default-logging
+    restart: unless-stopped
+    ports:
+      - 8093:80
+    environment:
+      - RSSBRIDGE_system_enabled_bridges=*
+  # Feeds for X (Twitter) lists and many other sites. Tailscale only; Miniflux
+  # reads it at http://rsshub:1200.
+  rsshub:
+    image: ghcr.io/diygod/rsshub:${RSSHUB_VERSION:?set in version.env}
+    container_name: rsshub
+    logging: *default-logging
+    restart: unless-stopped
+    ports:
+      - 1200:1200
+    environment:
+      - NODE_ENV=production
+      # auth_token cookie of a spare X account. Ties the feeds to that account.
+      - TWITTER_AUTH_TOKEN=${RSSHUB_TWITTER_AUTH_TOKEN:-}
   SnapOtter:
     image: snapotter/snapotter:${SNAPOTTER_VERSION:?set in version.env}
     container_name: snapotter
