@@ -277,6 +277,28 @@
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9090
         server: druv-docker
         container: linkding
+    - Miniflux:
+        icon: miniflux.png
+        href: https://feed.prinzpiuz.in
+        ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8092
+        server: druv-docker
+        container: miniflux
+        widget:
+          type: miniflux
+          url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8092
+          key: "{{HOMEPAGE_VAR_MINIFLUX_API_KEY}}"
+    - RSS-Bridge:
+        icon: rss-bridge.png
+        href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8093
+        ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8093
+        server: druv-docker
+        container: rss-bridge
+    - RSSHub:
+        icon: rsshub.png
+        href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1200
+        ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1200
+        server: druv-docker
+        container: rsshub
     - SnapOtter:
         icon: https://raw.githubusercontent.com/snapotter-hq/SnapOtter/refs/heads/main/branding/logo-512-on-dark.png
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1349

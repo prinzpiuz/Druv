@@ -144,6 +144,7 @@ How it works, its files and settings, and troubleshooting: [docs/music-sync.md](
 | [Docker Proxy](https://github.com/Tecnativa/docker-socket-proxy) | Secure Docker socket proxy |  /configs |
 | [Homepage](https://github.com/gethomepage/homepage) | Dashboard for homelab |  [configs](infra/configs/homepage)|
 | [MySpeed](https://github.com/gnmyt/myspeed) | Self-hosted speed test |  /configs |
+| [PostgreSQL](https://www.postgresql.org/) | Shared database server, one database per app (Miniflux so far) | /data/postgres |
 
 
 ---
@@ -195,6 +196,9 @@ Configure environment variables by copying and editing the env File as needed.
 | [BloTils](https://github.com/prinzpiuz/BloTils) | Blog Utilities |  /configs |
 | [SnapOtter](https://github.com/snapotter-hq/snapotter) | Image Tools |  /configs |
 | [PriceStalker](https://github.com/mikeknight85/PriceStalker) | Price Tracker |  /configs |
+| [Miniflux](https://miniflux.app/) | Feed reader, at feed.prinzpiuz.in. Kindle reading via KOReader: [docs/feeds.md](docs/feeds.md) | Postgres |
+| [RSS-Bridge](https://github.com/RSS-Bridge/rss-bridge) | Makes feeds for sites without RSS, and Twitch. Tailscale only | none |
+| [RSSHub](https://github.com/DIYgod/RSSHub) | Makes feeds for X (Twitter) lists and other sites. Tailscale only | none |
 | [linkding](https://github.com/sissbruecker/linkding) | Bookmark manager, at bookmarks.prinzpiuz.in. Moving from Raindrop: [tools/linkding](tools/linkding/README.md) |  /configs |
 
 
