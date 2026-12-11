@@ -4,6 +4,7 @@ Explanations of how parts of this homelab work and how to look after them. Setup
 
 | Page | About |
 |---|---|
+| [feishin.md](feishin.md) | The minimal Feishin UI: which `FS_*` settings and custom CSS it uses, how to apply them in a browser, and what to check after an upgrade |
 | [music-sync.md](music-sync.md) | How `music-sync` uses Sockseek to download missing songs and FLAC upgrades, how upgrades keep Navidrome history, its files and settings, and troubleshooting |
 | [vpn.md](vpn.md) | gluetun with AirVPN: why forwarded ports matter for Soulseek and BitTorrent, setup steps, qBittorrent settings, and sharing the music library through slskd |
 | [books.md](books.md) | Ebooks and audiobooks: folder layout, Calibre-Web-Automated, Audiobookshelf and Shelfmark, the Kindle (KOReader) setup, and moving the old book folder |

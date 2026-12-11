@@ -198,6 +198,10 @@ services:
     restart: unless-stopped
     ports:
       - 9180:9180
+    # Minimal UI settings (FS_*). Not secret, so the file is committed.
+    # See docs/feishin.md.
+    env_file:
+      - ./feishin.env
     environment:
       - SERVER_NAME=Navidrome
       - SERVER_TYPE=navidrome
