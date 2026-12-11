@@ -198,6 +198,10 @@ services:
     restart: unless-stopped
     ports:
       - 9180:9180
+    # Minimal UI settings (FS_*). Not secret, so the file is committed.
+    # See docs/feishin.md.
+    env_file:
+      - ./feishin.env
     environment:
       - SERVER_NAME=Navidrome
       - SERVER_TYPE=navidrome
@@ -206,32 +210,6 @@ services:
       - SERVER_LOCK=true
       - LEGACY_AUTHENTICATION=false
       - ANALYTICS_DISABLED=true
-      # Minimal UI. FS_* values are defaults for a browser with no saved
-      # settings: a browser that used Feishin before must clear its site data
-      # once. See docs/feishin.md.
-      - FS_GENERAL_HOME_FEATURE=false
-      - FS_GENERAL_SHOW_RATINGS=false
-      - FS_GENERAL_EXTERNAL_LINKS=false
-      - FS_GENERAL_LAST_FM=false
-      - FS_GENERAL_MUSIC_BRAINZ=false
-      - FS_GENERAL_LISTEN_BRAINZ=false
-      - FS_GENERAL_QOBUZ=false
-      - FS_GENERAL_ARTIST_BACKGROUND=false
-      - FS_GENERAL_SHOW_LYRICS_IN_SIDEBAR=false
-      - FS_GENERAL_SHOW_VISUALIZER_IN_SIDEBAR=false
-      - FS_GENERAL_SIDEBAR_PLAYLIST_MODE=compact
-      - FS_CSS_ENABLED=true
-      # One line, no double quotes, backslashes or $: Feishin puts the value
-      # inside a JavaScript string. Rules, in order: hide the Artists (all),
-      # Genres, Folders and Radio sidebar links; hide the Auto DJ row in the
-      # player bar (kept in layout); hide the sleep timer button.
-      - >-
-        FS_CSS_CONTENT=#left-sidebar a[href='#/library/artists'],
-        #left-sidebar a[href='#/library/genres'],
-        #left-sidebar a[href='#/library/folders'],
-        #left-sidebar a[href='#/radio'] { display: none; }
-        .fs-playerbar-module-right-grid-item > div > div:first-child { visibility: hidden; }
-        .fs-playerbar-module-right-grid-item > div > div:nth-child(2) > :first-child { display: none; }
     networks:
       - ${NETWORK_NAME}
   # Soulseek traffic goes through the VPN. Its web UI port is published on gluetun.

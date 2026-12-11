@@ -1,7 +1,9 @@
 # Feishin: minimal UI
 
 Feishin is the web music player at `mplay.prinzpiuz.in`. Its settings in
-`arr/docker-compose.yml` make the interface minimal. This page explains what
+`arr/feishin.env` make the interface minimal. The `feishin` service in
+`arr/docker-compose.yml` reads that file with `env_file`. The file holds no
+secrets, so it is committed (`.gitignore` makes an exception for it). This page explains what
 they change, how to apply them, and what to check after an upgrade.
 
 ## How the settings work
@@ -16,7 +18,7 @@ The Feishin image reads `FS_*` environment variables into `settings.js`.
   - Firefox: padlock icon → Clear cookies and site data.
   - You must log in again afterwards.
 - After the first load, every change you make in Feishin's Settings page wins.
-  A later change to the compose file does not reach that browser until you
+  A later change to `arr/feishin.env` does not reach that browser until you
   clear its site data again.
 
 The full list of variables is in Feishin's `docs/ENV_SETTINGS.md`, at the tag
@@ -49,10 +51,13 @@ that matches `FEISHIN_VERSION`.
 
 Rules for editing the value:
 
-- Keep it on one logical line. The compose file uses a folded block (`>-`),
-  which joins lines with spaces. Keep every line at the same indent.
-- Do not use double quotes, backslashes or `$`. Feishin puts the value inside a
-  JavaScript string, and Compose reads `$` as a variable.
+- Keep the double quotes around it. Without them, Compose treats ` #` as the
+  start of a comment and cuts the value at the first `#left-sidebar`.
+- Keep it on one line. Inside the value, do not use double quotes,
+  backslashes or `$`. Feishin puts the value inside a JavaScript string, and
+  Compose reads `$` as a variable.
+- To check the value Compose will pass, run
+  `docker compose config feishin` and read `FS_CSS_CONTENT`.
 - Feishin removes `url(...)` and `content:` from custom CSS.
 
 ### Why the selectors are stable, and when they break
@@ -84,6 +89,6 @@ To copy them to another browser, use Settings → Advanced → export, then impo
 
 ## Undo
 
-- To undo one change, delete its line from the compose file and recreate the
-  container. Then clear the browser's site data.
+- To undo one change, delete its line from `arr/feishin.env` and recreate
+  the container. Then clear the browser's site data.
 - To turn off only the CSS in one browser, use Settings → Advanced → Custom CSS.
