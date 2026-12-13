@@ -1,0 +1,82 @@
+# Miniflux subscriptions. sync_feeds.py adds what is listed here to Miniflux.
+# See tools/miniflux/README.md.
+#
+# Each [[category]] becomes a Miniflux category. Options:
+#   crawler        = true   Fetch the full article page for each entry
+#                           ("Fetch original content"). Use it for feeds that
+#                           send only a summary.
+#   hide_globally  = true   Keep the category out of the main Unread list.
+#   youtube_shorts = true   Use the full channel feed. Default: videos only,
+#                           without Shorts.
+#
+# Source keys. Each one is a list; mix them freely inside a category.
+#   feeds         Feed URLs, used as they are.
+#   pages         Web pages. Miniflux finds the feed on the page.
+#   youtube       "@handle", a channel URL, or a channel id ("UC...").
+#   twitch_live   Channel names. One entry each time the channel goes live (RSSHub).
+#   twitch_videos Channel names. One entry per past broadcast (RSS-Bridge).
+#   reddit        "subreddit" for the day's top posts, or "subreddit:week".
+#   substack      "name" for name.substack.com, or a custom domain.
+#   x_lists       List URLs (https://x.com/i/lists/<id>) or ids. Needs
+#                 RSSHUB_TWITTER_AUTH_TOKEN in tools/.env.
+#   podcasts      Podcast feed URLs.
+
+[[category]]
+name = "Kindle"
+crawler = true
+substack = [
+  # "astralcodexten",
+]
+pages = [
+  # "https://example-blog.com",
+]
+
+[[category]]
+name = "Tech news"
+feeds = [
+  # Front-page posts with at least 200 points. Change the number to get
+  # more or fewer posts.
+  "https://hnrss.org/frontpage?points=200",
+  # Lobste.rs hottest. For one tag only: https://lobste.rs/t/<tag>.rss
+  "https://lobste.rs/rss",
+]
+
+[[category]]
+name = "Comics"
+feeds = [
+  "https://xkcd.com/atom.xml",
+]
+
+[[category]]
+name = "YouTube"
+youtube = [
+  # "@veritasium",
+]
+
+[[category]]
+name = "Twitch"
+twitch_live = [
+  # "channelname",
+]
+twitch_videos = [
+  # "channelname",
+]
+
+[[category]]
+name = "Reddit"
+reddit = [
+  # "selfhosted",
+  # "homelab:week",
+]
+
+[[category]]
+name = "X"
+x_lists = [
+  # "https://x.com/i/lists/1234567890",
+]
+
+[[category]]
+name = "Podcasts"
+podcasts = [
+  # "https://example.com/podcast.rss",
+]
