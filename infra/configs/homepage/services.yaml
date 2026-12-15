@@ -287,6 +287,12 @@
           type: miniflux
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8092
           key: "{{HOMEPAGE_VAR_MINIFLUX_API_KEY}}"
+    - ReactFlux:
+        icon: https://raw.githubusercontent.com/electh/ReactFlux/refs/heads/main/public/logo192.png
+        href: https://reader.prinzpiuz.in
+        ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8094
+        server: druv-docker
+        container: reactflux
     - RSS-Bridge:
         icon: rss-bridge.png
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8093

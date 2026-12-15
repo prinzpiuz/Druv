@@ -197,6 +197,7 @@ Configure environment variables by copying and editing the env File as needed.
 | [SnapOtter](https://github.com/snapotter-hq/snapotter) | Image Tools |  /configs |
 | [PriceStalker](https://github.com/mikeknight85/PriceStalker) | Price Tracker |  /configs |
 | [Miniflux](https://miniflux.app/) | Feed reader, at feed.prinzpiuz.in. Kindle reading via KOReader: [docs/feeds.md](docs/feeds.md) | Postgres |
+| [ReactFlux](https://github.com/electh/ReactFlux) | Web reader for Miniflux with card layouts, at reader.prinzpiuz.in: [docs/feeds.md](docs/feeds.md#reactflux) | none |
 | [RSS-Bridge](https://github.com/RSS-Bridge/rss-bridge) | Makes feeds for sites without RSS, and Twitch. Tailscale only | none |
 | [RSSHub](https://github.com/DIYgod/RSSHub) | Makes feeds for X (Twitter) lists and other sites. Tailscale only | none |
 | [linkding](https://github.com/sissbruecker/linkding) | Bookmark manager, at bookmarks.prinzpiuz.in. Moving from Raindrop: [tools/linkding](tools/linkding/README.md) |  /configs |

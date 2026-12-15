@@ -62,6 +62,16 @@ services:
     depends_on:
       shared-postgres:
         condition: service_healthy
+  # Web reader for Miniflux with card layouts (cover image and summary), at
+  # reader.prinzpiuz.in. Static files only: it runs in the browser and calls
+  # Miniflux's API at https://feed.prinzpiuz.in. No state on the server.
+  reactflux:
+    image: electh/reactflux:${REACTFLUX_VERSION:?set in version.env}
+    container_name: reactflux
+    logging: *default-logging
+    restart: unless-stopped
+    ports:
+      - 8094:2000
   # Feeds for sites without RSS (CSS-selector and XPath bridges) and Twitch.
   # Tailscale only; Miniflux reads it at http://rss-bridge.
   rss-bridge:
