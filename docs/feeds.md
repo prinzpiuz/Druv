@@ -35,6 +35,27 @@ For a blog that sends only a summary, open the feed's settings in Miniflux and t
 1. Export your subscriptions from Feedly as OPML (a standard subscription-list file).
 2. Miniflux > Settings > Import: choose the file. Feedly's collections become Miniflux categories.
 
+## ReactFlux
+
+[ReactFlux](https://github.com/electh/ReactFlux) is a second web reader for the same Miniflux, at `https://reader.prinzpiuz.in`. Its card layout shows a cover image and the first lines of each entry, so you can scan YouTube videos, XKCD comics, tweets and articles without opening each one. Miniflux at `feed.prinzpiuz.in` stays for settings, feeds and the Kindle plugin.
+
+How it works:
+
+- The container serves only static files. ReactFlux runs in your browser and calls Miniflux's API at `https://feed.prinzpiuz.in` directly. Miniflux's API allows calls from other sites (it sends `Access-Control-Allow-Origin: *`).
+- Your login is stored in the browser (local storage for `reader.prinzpiuz.in`), not on the server. Each browser logs in once.
+- Read status, stars and feeds are Miniflux's own, so they match everywhere: Miniflux, ReactFlux and the Kindle.
+
+Set up:
+
+1. In Miniflux, make an API key: Settings > API Keys, named `reactflux`.
+2. Open `https://reader.prinzpiuz.in`. Server: `https://feed.prinzpiuz.in`. Log in with the API key.
+   Use the `https://` address. A Tailscale `http://` address fails: the browser blocks HTTP calls from an HTTPS page.
+3. In ReactFlux's settings, choose the **card** layout, turn on covers, and set the number of summary lines.
+
+YouTube entries show the thumbnail in the list. The player appears when you open the entry.
+
+To update, set `REACTFLUX_VERSION` in `version.env` to a newer tag from [its tags](https://github.com/electh/ReactFlux/tags), without the `v`.
+
 ## Reading on the Kindle
 
 1. In Miniflux, make a category **Kindle** and put long reads in it: blogs and Substack. Keep video, Twitch, Reddit and HN out of it; they read badly on e-ink.
