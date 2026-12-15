@@ -50,7 +50,8 @@ feeds = [
 [[category]]
 name = "YouTube"
 youtube = [
-  # "@veritasium",
+  "@veritasium",
+  "@Fireship"
 ]
 
 [[category]]
@@ -65,14 +66,14 @@ twitch_videos = [
 [[category]]
 name = "Reddit"
 reddit = [
-  # "selfhosted",
+  # "/r/Kerala/selfhosted",
   # "homelab:week",
 ]
 
 [[category]]
 name = "X"
 x_lists = [
-  # "https://x.com/i/lists/1234567890",
+  "https://x.com/i/lists/1448282509402198018",
 ]
 
 [[category]]
