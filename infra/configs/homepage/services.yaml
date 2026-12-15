@@ -24,7 +24,7 @@
                 unmonitored: true
 - Infra:
     - Gluetun:
-        icon: gluetun.png
+        icon: sh-gluetun.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8000
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8000
         server: druv-docker
@@ -33,25 +33,25 @@
           type: gluetun
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8000
     - Network Speed:
-        icon: myspeed.png
+        icon: sh-myspeed.png
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5217
         widget:
           type: myspeed
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5217
     - VPN Speed:
-        icon: myspeed.png
+        icon: sh-myspeed.png
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5216
         widget:
           type: myspeed
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5216
     - Tailscale:
-        icon: tailscale.png
+        icon: sh-tailscale.svg
         widget:
           type: tailscale
           deviceid: nhJ5mxzyWt11CNTRL
           key: "{{HOMEPAGE_VAR_TAILSCALE_API_KEY}}"
     - Backup Status:
-        icon: backrest.png
+        icon: sh-backrest.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9898
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9898
         server: druv-docker
@@ -62,7 +62,7 @@
           username: "{{HOMEPAGE_VAR_RESTIC_USERNAME}}"
           password: "{{HOMEPAGE_VAR_RESTIC_PASSWORD}}"
     - Uptime:
-        icon: https://uptime.kuma.pet/img/icon.svg
+        icon: sh-uptime-kuma.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:3001
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:3001
         server: druv-docker
@@ -72,7 +72,7 @@
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:3001
           slug: prinzpiuz
     - Beszel:
-        icon: beszel.png
+        icon: sh-beszel.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8090
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8090
         server: druv-docker
@@ -85,7 +85,7 @@
           version: 2
 - Media:
     - Jellyfin:
-        icon: jellyfin.png
+        icon: sh-jellyfin.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8096
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8096
         server: druv-docker
@@ -101,7 +101,7 @@
           showEpisodeNumber: true
           expandOneStreamToTwoRows: true
     - Audiobookshelf:
-        icon: audiobookshelf.png
+        icon: sh-audiobookshelf.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8585
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8585
         server: druv-docker
@@ -111,7 +111,7 @@
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8585
           key: "{{HOMEPAGE_VAR_AUDIOBOOKSHELF_API_KEY}}"
     - Calibre-Web:
-        icon: calibre-web.png
+        icon: sh-calibre-web.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8083
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8083
         server: druv-docker
@@ -122,14 +122,14 @@
           username: "{{HOMEPAGE_VAR_CALIBREWEB_USERNAME}}"
           password: "{{HOMEPAGE_VAR_CALIBREWEB_PASSWORD}}"
     - Feishin:
-        icon: feishin.png
+        icon: sh-feishin.png
         href: https://mplay.prinzpiuz.in
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9180
         server: druv-docker
         container: feishin
 - ARR:
     - seerr:
-        icon: jellyseerr.png
+        icon: sh-seerr.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5055
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5055
         server: druv-docker
@@ -139,7 +139,7 @@
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5055
           key: "{{HOMEPAGE_VAR_JELLYSEER_API_KEY}}"
     - Radarr:
-        icon: radarr.png
+        icon: sh-radarr.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:7878
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:7878
         server: druv-docker
@@ -149,7 +149,7 @@
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:7878
           key: "{{HOMEPAGE_VAR_RADARR_API_KEY}}"
     - Sonarr:
-        icon: sonarr.png
+        icon: sh-sonarr.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8989
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8989
         server: druv-docker
@@ -159,7 +159,7 @@
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8989
           key: "{{HOMEPAGE_VAR_SONARR_API_KEY}}"
     - Navidrome:
-        icon: navidrome.png
+        icon: sh-navidrome.svg
         href: https://music.prinzpiuz.in
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:4533
         server: druv-docker
@@ -171,13 +171,13 @@
           token: "{{HOMEPAGE_VAR_NAVIDROME_TOKEN}}"
           salt: "{{HOMEPAGE_VAR_NAVIDROME_SALT}}"
     - Soulbeet:
-        icon: https://raw.githubusercontent.com/terry90/soulbeet/refs/tags/v0.8.0/ui/assets/logo.svg
+        icon: sh-soulbeet.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9765
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9765
         server: druv-docker
         container: soulbeet
     - slskd:
-        icon: slskd.png
+        icon: sh-slskd.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5030
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5030
         server: druv-docker
@@ -188,13 +188,13 @@
           key: "{{HOMEPAGE_VAR_SLSKD_API_KEY}}"
           fields: ["slskStatus", "downloads", "uploads", "sharedFiles"]
     - Shelfmark:
-        icon: https://raw.githubusercontent.com/calibrain/shelfmark/refs/tags/v1.8.0/src/frontend/public/logo.png
+        icon: sh-shelfmark.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8084
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8084
         server: druv-docker
         container: shelfmark
     - Prowlarr:
-        icon: prowlarr.png
+        icon: sh-prowlarr.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9696
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9696
         server: druv-docker
@@ -204,7 +204,7 @@
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9696
           key: "{{HOMEPAGE_VAR_PROWLARR_API_KEY}}"
     - Jackett:
-        icon: jackett.png
+        icon: sh-jackett.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9117
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9117
         server: druv-docker
@@ -214,7 +214,7 @@
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9117
           password: "{{HOMEPAGE_VAR_JACKETT_API_KEY}}"
     - Qbittorrent:
-        icon: qbittorrent.png
+        icon: sh-qbittorrent.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8080
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8080
         server: druv-docker
@@ -225,7 +225,7 @@
           username: "{{HOMEPAGE_VAR_QBITTORRENT_USERNAME}}"
           password: "{{HOMEPAGE_VAR_QBITTORRENT_PASSWORD}}"
     - Bazarr:
-        icon: bazarr.png
+        icon: sh-bazarr.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:6767
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:6767
         server: druv-docker
@@ -236,19 +236,19 @@
           key: "{{HOMEPAGE_VAR_BAZARR_API_KEY}}"
 - Tools:
     - Filebrowser:
-        icon: https://filebrowserquantum.com/logo.svg
+        icon: sh-filebrowser-quantum.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8091
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8091
         server: druv-docker
         container: filebrowser
     - PDF Tools:
-        icon: https://raw.githubusercontent.com/alam00000/bentopdf/eb60bbe771f578a3eb609718ad0e01d92dcae1ac/public/images/favicon-no-bg.svg
+        icon: sh-bentopdf.svg
         href: https://pdftools.prinzpiuz.in
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8085
         server: druv-docker
         container: bentopdf
     - Location:
-        icon: https://dawarich.app/img/logo.svg
+        icon: sh-dawarich.svg
         href: https://timeline.prinzpiuz.in
         ping: https://{{HOMEPAGE_VAR_HOMELAB_IP}}:8086
         server: druv-docker
@@ -260,7 +260,7 @@
         server: druv-docker
         container: blotils
     - n8n:
-        icon: https://raw.githubusercontent.com/n8n-io/n8n/refs/heads/master/assets/n8n-logo.png
+        icon: sh-n8n.svg
         href: https://workflows.prinzpiuz.in
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5678
         server: druv-docker
@@ -272,13 +272,13 @@
         server: druv-docker
         container: pricestalker-frontend
     - linkding:
-        icon: linkding.png
+        icon: sh-linkding.svg
         href: https://bookmarks.prinzpiuz.in
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9090
         server: druv-docker
         container: linkding
     - Miniflux:
-        icon: miniflux.png
+        icon: sh-miniflux.svg
         href: https://feed.prinzpiuz.in
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8092
         server: druv-docker
@@ -288,25 +288,25 @@
           url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8092
           key: "{{HOMEPAGE_VAR_MINIFLUX_API_KEY}}"
     - ReactFlux:
-        icon: https://raw.githubusercontent.com/electh/ReactFlux/refs/heads/main/public/logo192.png
+        icon: sh-reactflux.svg
         href: https://reader.prinzpiuz.in
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8094
         server: druv-docker
         container: reactflux
     - RSS-Bridge:
-        icon: rss-bridge.png
+        icon: sh-rss-bridge.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8093
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8093
         server: druv-docker
         container: rss-bridge
     - RSSHub:
-        icon: rsshub.png
+        icon: sh-rsshub.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1200
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1200
         server: druv-docker
         container: rsshub
     - SnapOtter:
-        icon: https://raw.githubusercontent.com/snapotter-hq/SnapOtter/refs/heads/main/branding/logo-512-on-dark.png
+        icon: sh-snapotter.png
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1349
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1349
         server: druv-docker
