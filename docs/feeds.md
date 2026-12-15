@@ -11,11 +11,13 @@ Miniflux reads RSS-Bridge and RSSHub over the Docker network, at `http://rss-bri
 
 ## Feed URL for each source
 
+The subscriptions are listed in [tools/miniflux/feeds.toml](../tools/miniflux/feeds.toml). `tools/miniflux/sync_feeds.py` adds them to Miniflux; see [tools/miniflux/README.md](../tools/miniflux/README.md). The script builds the URLs below from short names, so this table is for reference and for feeds added by hand.
+
 | Source | URL to add in Miniflux |
 |---|---|
 | Blog | The blog's own address. Miniflux finds its feed. |
 | Substack | `https://<name>.substack.com/feed` |
-| YouTube channel | `https://www.youtube.com/feeds/videos.xml?channel_id=<UC…>`, or the channel page: Miniflux finds the feed. |
+| YouTube channel | `https://www.youtube.com/feeds/videos.xml?channel_id=<UC…>`, or the channel page: Miniflux finds the feed. Without Shorts: `…?playlist_id=UULF<id without UC>` (the script's default). |
 | Hacker News, top posts | `https://hnrss.org/frontpage?points=200`. Change the points to get more or fewer posts. |
 | Lobste.rs | `https://lobste.rs/rss` (hottest), or `https://lobste.rs/t/<tag>.rss` for one tag |
 | Reddit | `https://www.reddit.com/r/<sub>/top/.rss?t=day` |
@@ -24,7 +26,7 @@ Miniflux reads RSS-Bridge and RSSHub over the Docker network, at `http://rss-bri
 | Twitch, past videos | `http://rss-bridge/?action=display&bridge=TwitchBridge&channel=<channel>&type=archive&format=Atom` |
 | X (Twitter) list | `http://rsshub:1200/twitter/list/<list id>`. The id is the number in the list's URL. Needs `RSSHUB_TWITTER_AUTH_TOKEN`. |
 | Site without RSS | Open RSS-Bridge (port 8093), pick **CSS Selector** (or **XPath**), fill in the page and selectors, and press **Atom**. Copy the URL and change its host to `http://rss-bridge`. |
-| Podcasts | Add them in **Audiobookshelf**, not Miniflux. It downloads episodes and keeps your listening position. |
+| Podcasts | The podcast's feed URL. Miniflux shows a player for each episode, but does not download episodes. For offline listening, add the podcast in **Audiobookshelf** as well. |
 
 For a blog that sends only a summary, open the feed's settings in Miniflux and turn on **Fetch original content**. Miniflux then downloads each full article.
 
@@ -37,9 +39,14 @@ For a blog that sends only a summary, open the feed's settings in Miniflux and t
 
 1. In Miniflux, make a category **Kindle** and put long reads in it: blogs and Substack. Keep video, Twitch, Reddit and HN out of it; they read badly on e-ink.
 2. Miniflux > Settings > API Keys: create a key named `kindle`.
-3. On the Kindle, install the [miniflux.koplugin](https://github.com/AlgusDark/miniflux.koplugin) KOReader plugin from its releases (copy the `miniflux.koplugin` folder into KOReader's `plugins` folder).
-4. In KOReader, open the Miniflux plugin settings. Server `https://feed.prinzpiuz.in`, and the API key.
-5. Before going offline, sync. The plugin downloads unread entries. What you read is marked read in Miniflux at the next sync.
+3. Turn on **Fetch original content** for every feed in the Kindle category (`crawler = true` in `feeds.toml` does this). The plugin downloads what Miniflux stored, so a summary-only feed otherwise arrives cut short.
+4. On the Kindle, install the [miniflux.koplugin](https://github.com/AlgusDark/miniflux.koplugin) KOReader plugin from its releases (copy the `miniflux.koplugin` folder into KOReader's `plugins` folder).
+5. In KOReader: Tools (wrench) > Miniflux (it may be under More tools) > Settings > Server Settings. Server address `https://feed.prinzpiuz.in` (no `/v1`), and the API key. Then Settings > Test connection.
+6. On Wi-Fi, open Miniflux > Read entries > the Kindle category. Tap and hold an entry to select several, then **Download Selected**. The plugin does not download anything by itself.
+7. Read offline. Read status is queued and goes back to Miniflux at the next connection.
+8. Now and then, delete old downloads: **Local**, select, **Delete Selected**. The plugin has no automatic cleanup.
+
+For an article already downloaded cut short: open it in Miniflux, click **Fetch original content**, delete the Kindle copy, and download it again.
 
 The public URL works without Tailscale on the Kindle.
 
