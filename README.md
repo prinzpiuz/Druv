@@ -142,6 +142,7 @@ How it works, its files and settings, and troubleshooting: [docs/music-sync.md](
 | Name | Description | Config |
 |------|-------------|--------|
 | [Docker Proxy](https://github.com/Tecnativa/docker-socket-proxy) | Secure Docker socket proxy |  /configs |
+| [Dozzle](https://github.com/amir20/dozzle) | Live container logs in the browser, read-only through Docker Proxy | none |
 | [Homepage](https://github.com/gethomepage/homepage) | Dashboard for homelab |  [configs](infra/configs/homepage)|
 | [MySpeed](https://github.com/gnmyt/myspeed) | Self-hosted speed test |  /configs |
 | [PostgreSQL](https://www.postgresql.org/) | Shared database server, one database per app (Miniflux so far) | /data/postgres |

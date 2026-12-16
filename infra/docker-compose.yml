@@ -14,6 +14,8 @@ services:
       - CONTAINERS=1
       - SERVICES=1
       - TASKS=1
+      # Dozzle reads /info at startup. Read-only, like the rest.
+      - INFO=1
       - POST=0
     ports:
       - 127.0.0.1:2375:2375
@@ -22,6 +24,26 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    networks:
+      - ${NETWORK_NAME}
+  # Live container logs in the browser. Reads Docker through dockerproxy, so it
+  # cannot change containers (POST=0). Stores nothing; Tailscale/LAN only.
+  dozzle:
+    image: amir20/dozzle:${DOZZLE_VERSION:?set in version.env}
+    container_name: dozzle
+    logging: *default-logging
+    restart: unless-stopped
+    depends_on:
+      - dockerproxy
+    environment:
+      - DOCKER_HOST=tcp://dockerproxy:2375
+      - DOZZLE_HOSTNAME=druv
+      - DOZZLE_NO_ANALYTICS=true
+      - DOZZLE_DISABLE_SETUP_WIZARD=true
+      # Versions are pinned in version.env, so skip registry checks.
+      - DOZZLE_IMAGE_CHECK_MODE=off
+    ports:
+      - 8095:8080
     networks:
       - ${NETWORK_NAME}
   homepage:
