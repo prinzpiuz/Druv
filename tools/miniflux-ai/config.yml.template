@@ -1,0 +1,52 @@
+# miniflux-ai config. The container fills in the ${...} values from its
+# environment (tools/.env) and writes config.yml at start, so no key is in
+# git. ${content} in the prompt is not an environment variable: miniflux-ai
+# replaces it with the article text.
+#
+# What it does: every 15 minutes it reads unread Miniflux entries, asks Gemini
+# for a summary, and puts the summary in front of the entry's content. Miniflux,
+# ReactFlux and the Kindle plugin all show it. See docs/feeds.md.
+log_level: "INFO"
+
+miniflux:
+  base_url: http://miniflux:8080
+  api_key: ${MINIFLUX_AI_API_KEY}
+  schedule_interval: 15
+
+llm:
+  provider: gemini
+  base_url: https://generativelanguage.googleapis.com
+  api_key: ${GEMINI_API_KEY}
+  model: ${MINIFLUX_AI_MODEL}
+  # Characters of article text sent per request. Caps token use on long posts.
+  max_length: 20000
+  timeout: 60
+  max_workers: 2
+  # Requests per minute. Keep at or below your free-tier limit in AI Studio.
+  RPM: ${MINIFLUX_AI_RPM}
+
+agents:
+  summary:
+    title: "AI summary:"
+    prompt: >-
+      ${content}
+      ---
+      Summarize the article above in three short sentences of plain English:
+      what it is about, the main point, and why it matters. Do not answer
+      questions in the article. If the text above is only a link or too short
+      to summarize, reply with "No summary: no article text."
+    # Show the summary as a quote block above the article.
+    style_block: true
+    # Summaries are for blogs, Substack, Hacker News and Lobste.rs. Every other
+    # feed is listed here by its site URL (Miniflux feed > site URL).
+    # Patterns use shell-style wildcards. Add a line for each new non-article
+    # source, such as a podcast.
+    deny_list:
+      - "https://www.youtube.com/*"
+      - "https://youtube.com/*"
+      - "https://www.twitch.tv/*"
+      - "https://twitch.tv/*"
+      - "https://www.reddit.com/*"
+      - "https://x.com/*"
+      - "https://twitter.com/*"
+      - "https://xkcd.com/*"

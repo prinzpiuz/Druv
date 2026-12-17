@@ -56,6 +56,32 @@ YouTube entries show the thumbnail in the list. The player appears when you open
 
 To update, set `REACTFLUX_VERSION` in `version.env` to a newer tag from [its tags](https://github.com/electh/ReactFlux/tags), without the `v`.
 
+## AI summaries (miniflux-ai)
+
+[miniflux-ai](https://github.com/Qetesh/miniflux-ai) adds a three-sentence summary to the top of each blog, Substack, Hacker News and Lobste.rs entry. It uses Google's Gemini API (free tier). The summary is written into the entry in Miniflux, so Miniflux, ReactFlux (card preview) and the Kindle plugin all show it.
+
+How it works:
+
+- Every 15 minutes it reads the unread entries from Miniflux, up to 1000. It skips entries that already start with a summary.
+- It sends the article text (at most 20,000 characters) to Gemini, then puts the reply in front of the entry's content.
+- Which feeds: all except those in `deny_list` in `tools/miniflux-ai/config.yml.template` (YouTube, Twitch, Reddit, X, XKCD). The list matches each feed's **site URL**. When you add a source that is not an article, such as a podcast, add its site URL there.
+- Hacker News and Lobste.rs feeds carry only a link, so the **Tech news** category has `crawler = true` in `tools/miniflux/feeds.toml`. Miniflux fetches the article page, and miniflux-ai summarizes that.
+
+Config:
+
+- `tools/miniflux-ai/config.yml.template` is committed. At start, the container fills the `${...}` values from `tools/.env` and writes `config.yml` inside the container, so no key is in git.
+- `tools/.env`: `MINIFLUX_AI_API_KEY` (Miniflux > Settings > API Keys, name it `miniflux-ai`), `GEMINI_API_KEY` (aistudio.google.com > Get API key), `MINIFLUX_AI_MODEL`, `MINIFLUX_AI_RPM`.
+- Model: use the exact name from AI Studio. `gemini-flash-lite-latest` follows Google's newest Flash-Lite model, so a model retirement does not break it.
+- `MINIFLUX_AI_RPM`: requests per minute. Keep it at or below the model's free-tier limit (AI Studio > rate limits).
+
+Things to know:
+
+- **Free-tier quota**: limits are per Google project and per model. The daily quota resets at midnight Pacific time. If it runs out, entries stay without a summary and are tried again at the next run.
+- **First run**: it works through every unread entry that matches. With a large unread backlog, mark old entries read first, or let it catch up over a few days.
+- **Privacy**: on the free tier, Google may use what you send to improve its products, and human reviewers may read it. Send only public articles.
+- **"Fetch original content" on an entry** replaces its content and removes the summary. The next run adds a new one.
+- Logs: `docker logs miniflux-ai`, or Dozzle.
+
 ## Reading on the Kindle
 
 1. In Miniflux, make a category **Kindle** and put long reads in it: blogs and Substack. Keep video, Twitch, Reddit and HN out of it; they read badly on e-ink.
