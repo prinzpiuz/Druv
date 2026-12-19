@@ -80,14 +80,24 @@ services:
     # miniflux-ai reads only config.yml. Fill the template from the
     # environment, then run the app. Unknown ${...} (the prompt's ${content})
     # are left as they are.
+    # It asks Miniflux for at most 1000 unread entries, and Miniflux's API
+    # returns the oldest first. With a larger backlog, new entries were never
+    # reached, so ask for the newest first.
     command:
       - python3
       - -u
       - -c
       - |
         import os, runpy
+        import miniflux
         with open("config.yml.template") as src, open("config.yml", "w") as dst:
             dst.write(os.path.expandvars(src.read()))
+        _get_entries = miniflux.Client.get_entries
+        def get_entries(self, **kwargs):
+            kwargs.setdefault("order", "published_at")
+            kwargs.setdefault("direction", "desc")
+            return _get_entries(self, **kwargs)
+        miniflux.Client.get_entries = get_entries
         runpy.run_path("main.py", run_name="__main__")
     depends_on:
       miniflux:
