@@ -62,6 +62,36 @@ services:
     depends_on:
       shared-postgres:
         condition: service_healthy
+  # AI summaries for Miniflux entries (Gemini). Writes the summary into each
+  # entry, so Miniflux, ReactFlux and the Kindle plugin show it. Config:
+  # miniflux-ai/config.yml.template, filled from .env at start.
+  miniflux-ai:
+    image: ghcr.io/qetesh/miniflux-ai:${MINIFLUX_AI_VERSION:?set in version.env}
+    container_name: miniflux-ai
+    logging: *default-logging
+    restart: unless-stopped
+    environment:
+      - MINIFLUX_AI_API_KEY=${MINIFLUX_AI_API_KEY:?set in .env}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:?set in .env}
+      - MINIFLUX_AI_MODEL=${MINIFLUX_AI_MODEL:?set in .env}
+      - MINIFLUX_AI_RPM=${MINIFLUX_AI_RPM:-10}
+    volumes:
+      - ./miniflux-ai/config.yml.template:/app/config.yml.template:ro
+    # miniflux-ai reads only config.yml. Fill the template from the
+    # environment, then run the app. Unknown ${...} (the prompt's ${content})
+    # are left as they are.
+    command:
+      - python3
+      - -u
+      - -c
+      - |
+        import os, runpy
+        with open("config.yml.template") as src, open("config.yml", "w") as dst:
+            dst.write(os.path.expandvars(src.read()))
+        runpy.run_path("main.py", run_name="__main__")
+    depends_on:
+      miniflux:
+        condition: service_healthy
   # Web reader for Miniflux with card layouts (cover image and summary), at
   # reader.prinzpiuz.in. Static files only: it runs in the browser and calls
   # Miniflux's API at https://feed.prinzpiuz.in. No state on the server.

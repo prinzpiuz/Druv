@@ -33,6 +33,9 @@ pages = [
 
 [[category]]
 name = "Tech news"
+# These feeds carry only a link. Fetching the article page gives miniflux-ai
+# real text to summarize, and gives the reader the article.
+crawler = true
 feeds = [
   # Front-page posts with at least 200 points. Change the number to get
   # more or fewer posts.
