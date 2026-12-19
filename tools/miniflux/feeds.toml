@@ -51,7 +51,9 @@ feeds = [
 name = "YouTube"
 youtube = [
   "@veritasium",
-  "@Fireship"
+  "@Fireship",
+  "@RottenTomatoesTRAILERS",
+  "@CodingWithLewis",
 ]
 
 [[category]]
