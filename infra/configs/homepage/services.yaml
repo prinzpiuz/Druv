@@ -271,12 +271,6 @@
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:5678
         server: druv-docker
         container: n8n
-    - PriceStalker:
-        icon: https://raw.githubusercontent.com/mikeknight85/PriceStalker/main/assets/header.svg
-        href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8088
-        ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:8088
-        server: druv-docker
-        container: pricestalker-frontend
     - linkding:
         icon: sh-linkding.svg
         href: https://bookmarks.prinzpiuz.in
@@ -311,9 +305,3 @@
         ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1200
         server: druv-docker
         container: rsshub
-    - SnapOtter:
-        icon: sh-snapotter.png
-        href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1349
-        ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:1349
-        server: druv-docker
-        container: snapotter

@@ -19,7 +19,7 @@ Caddy routes by hostname on port 443. Do not add a public port per service.
 ## Layout
 
 - `docker-compose.yml`: root project. It `include:`s `arr/`, `automation/`, `infra/`, `media/`, `backup/`, `tools/`.
-- `tools/docker-compose.yml` includes `tools/dawarich/`, `tools/blotils/`, `tools/priceStalker/`.
+- `tools/docker-compose.yml` includes `tools/dawarich/`, `tools/blotils/`.
 - `never-down.yml`: separate project (Uptime Kuma, Beszel hub, Filebrowser, CouchDB). It restarts on its own.
 - `public/`: separate project on the VPS. `Caddyfile.template` is the source; `start_caddy.sh` renders it with `envsubst`.
 - `version.env` and `public/version.env`: pinned image tags. Committed.

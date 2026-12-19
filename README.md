@@ -195,8 +195,6 @@ Configure environment variables by copying and editing the env File as needed.
 | [BentoPDF](https://github.com/alam00000/bentopdf) | PDF Tools |  /configs |
 | [dawarich](https://dawarich.app/) | Timeline Tracker |  /configs |
 | [BloTils](https://github.com/prinzpiuz/BloTils) | Blog Utilities |  /configs |
-| [SnapOtter](https://github.com/snapotter-hq/snapotter) | Image Tools |  /configs |
-| [PriceStalker](https://github.com/mikeknight85/PriceStalker) | Price Tracker |  /configs |
 | [Miniflux](https://miniflux.app/) | Feed reader, at feed.prinzpiuz.in. Kindle reading via KOReader: [docs/feeds.md](docs/feeds.md) | Postgres |
 | [miniflux-ai](https://github.com/Qetesh/miniflux-ai) | AI summaries (Gemini) on blog, Hacker News and Lobste.rs entries in Miniflux: [docs/feeds.md](docs/feeds.md#ai-summaries-miniflux-ai) | [config](tools/miniflux-ai/config.yml.template) |
 | [ReactFlux](https://github.com/electh/ReactFlux) | Web reader for Miniflux with card layouts, at reader.prinzpiuz.in: [docs/feeds.md](docs/feeds.md#reactflux) | none |

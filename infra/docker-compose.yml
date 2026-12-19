@@ -81,8 +81,8 @@ services:
       - ${NETWORK_NAME}
   # Shared PostgreSQL for homelab apps: one database and role per app.
   # Miniflux is the first; docs/feeds.md shows how to add another.
-  # Not named "postgres": PriceStalker already has a service by that name, and
-  # all stacks merge into one project and share one network.
+  # Not named "postgres": all stacks merge into one project and share one
+  # network, so a generic name would clash with an app's own database service.
   shared-postgres:
     image: postgres:${POSTGRES_VERSION:?set in version.env}
     container_name: shared-postgres
