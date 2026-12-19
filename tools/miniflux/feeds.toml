@@ -76,6 +76,16 @@ reddit = [
 ]
 
 [[category]]
+name = "GitHub"
+# Each entry links to the repository. Fetching that page gives the README,
+# which miniflux-ai summarizes. Needs RSSHUB_GITHUB_ACCESS_TOKEN.
+# Route: /github/trending/<daily|weekly|monthly>/<language or any>
+crawler = true
+feeds = [
+  "http://rsshub:1200/github/trending/daily/any",
+]
+
+[[category]]
 name = "X"
 x_lists = [
   "https://x.com/i/lists/1448282509402198018",

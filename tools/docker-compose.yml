@@ -136,6 +136,8 @@ services:
       - NODE_ENV=production
       # auth_token cookie of a spare X account. Ties the feeds to that account.
       - TWITTER_AUTH_TOKEN=${RSSHUB_TWITTER_AUTH_TOKEN:-}
+      # GitHub token for the /github/trending route (GitHub GraphQL API).
+      - GITHUB_ACCESS_TOKEN=${RSSHUB_GITHUB_ACCESS_TOKEN:-}
   SnapOtter:
     image: snapotter/snapotter:${SNAPOTTER_VERSION:?set in version.env}
     container_name: snapotter
