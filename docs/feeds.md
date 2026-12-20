@@ -56,13 +56,21 @@ YouTube entries show the thumbnail in the list. The player appears when you open
 
 To update, set `REACTFLUX_VERSION` in `version.env` to a newer tag from [its tags](https://github.com/electh/ReactFlux/tags), without the `v`.
 
+## GitHub trending
+
+RSSHub's `/github/trending/<since>/<language>` route lists GitHub's trending repositories: `since` is `daily`, `weekly` or `monthly`; `language` is a language from github.com/trending URLs, or `any`. `tools/miniflux/feeds.toml` has `http://rsshub:1200/github/trending/daily/any` in the **GitHub** category.
+
+- The route uses GitHub's GraphQL API, so RSSHub needs a token: `RSSHUB_GITHUB_ACCESS_TOKEN` in `tools/.env`. Make a fine-grained token (github.com > Settings > Developer settings > Fine-grained tokens) with access to public repositories only and no extra permissions.
+- Each entry has the description and star count and links to the repository. The category has `crawler = true`, so Miniflux fetches the repository page (the README), and miniflux-ai summarizes it.
+- For one language, add another URL, for example `http://rsshub:1200/github/trending/weekly/python`.
+
 ## AI summaries (miniflux-ai)
 
 [miniflux-ai](https://github.com/Qetesh/miniflux-ai) adds a three-sentence summary to the top of each blog, Substack, Hacker News and Lobste.rs entry. It uses Google's Gemini API (free tier). The summary is written into the entry in Miniflux, so Miniflux, ReactFlux (card preview) and the Kindle plugin all show it.
 
 How it works:
 
-- Every 15 minutes it reads the unread entries from Miniflux, up to 1000. It skips entries that already start with a summary.
+- Every 15 minutes it reads the newest 1000 unread entries from Miniflux. It skips entries that already start with a summary. (Miniflux's API returns the oldest first by default; the container's start command asks for the newest first, so new entries are not stuck behind a backlog.)
 - It sends the article text (at most 20,000 characters) to Gemini, then puts the reply in front of the entry's content.
 - Which feeds: all except those in `deny_list` in `tools/miniflux-ai/config.yml.template` (YouTube, Twitch, Reddit, X, XKCD). The list matches each feed's **site URL**. When you add a source that is not an article, such as a podcast, add its site URL there.
 - Hacker News and Lobste.rs feeds carry only a link, so the **Tech news** category has `crawler = true` in `tools/miniflux/feeds.toml`. Miniflux fetches the article page, and miniflux-ai summarizes that.
@@ -73,6 +81,14 @@ Config:
 - `tools/.env`: `MINIFLUX_AI_API_KEY` (Miniflux > Settings > API Keys, name it `miniflux-ai`), `GEMINI_API_KEY` (aistudio.google.com > Get API key), `MINIFLUX_AI_MODEL`, `MINIFLUX_AI_RPM`.
 - Model: use the exact name from AI Studio. `gemini-flash-lite-latest` follows Google's newest Flash-Lite model, so a model retirement does not break it.
 - `MINIFLUX_AI_RPM`: requests per minute. Keep it at or below the model's free-tier limit (AI Studio > rate limits).
+
+Why an entry has no summary:
+
+- **It was read before miniflux-ai reached it.** Only unread entries are summarized. A new entry waits up to 15 minutes, longer while the rate limit or the daily quota holds the queue.
+- **It is outside the newest 1000 unread entries.** Mark old entries read to keep the backlog small.
+- **Its feed is in `deny_list`.**
+- **The Gemini call failed** (quota used up, timeout). The log shows `Error processing entry`. It is tried again at the next run if the entry is still unread.
+- **The entry has no article text** (only a link), because "Fetch original content" is off for the feed or the site blocked Miniflux. The summary then reads "No summary: no article text."
 
 Things to know:
 
