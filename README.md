@@ -52,11 +52,11 @@ The new tag is not in the local image store, so compose pulls it. No `pull_polic
 
 ### Using the Same Server Setup
 
-If you want to set up your server environment to match this repo exactly
-* The setup script is built for Debian 12 (and compatible Debian-based systems).
-* Run the provided post-install script (it must be a Debian derivative)
+To set up a Debian server to match this repo, run the post-install script with `sudo` from the account that will run the stacks:
 
-    `./debian_post_install.sh`
+    sudo ./debian_post_install.sh
+
+It installs Docker and Tailscale, creates the folders the stacks mount, clones the repo and creates the `.env` files. It is safe to run again. See [docs/post-install.md](docs/post-install.md).
 
 ---
 
