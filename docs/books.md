@@ -36,7 +36,7 @@ All under `/data/media/books/`:
 
 Audiobookshelf's covers, cache and own backups are in `/data/audiobookshelf/metadata`, outside the library.
 
-**Backups:** each app's settings (`/configs`) and the Calibre library (`ebooks/`) are backed up. Audiobooks and podcasts are **not**. See [backup.md](backup.md).
+**Backups:** each app's settings (`/configs`) and the Calibre library (`ebooks/`) are backed up. Audiobooks and podcasts are backed up to the external disk only, not to B2. See [backup.md](backup.md).
 
 ## Moving the old book folder (once)
 

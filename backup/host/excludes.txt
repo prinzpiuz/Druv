@@ -1,7 +1,9 @@
 # Read by restic (backup/host/profiles.yaml). A new folder under /configs or
 # /data is backed up unless a line here excludes it.
 
-# --- media: only music and ebooks are kept ---
+# --- media: only music and ebooks go to B2 ---
+# The druv-media profile saves the rest to the local disk. A folder is saved by
+# exactly one of the two, so keep its exclude list in step with these lines.
 /data/media/*
 !/data/media/music
 !/data/media/books

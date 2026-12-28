@@ -107,7 +107,16 @@ exit
 - [ ] The laptop backup runs.
 - [ ] `sudo resticprofile -n druv backup` works.
 
-Movies and TV are not in the backup. Sonarr and Radarr show them as missing and can search for them again.
+## 7. Movies, TV and audiobooks
+
+These are only on the backup disk, in their own repository. The server works without them, so restore them last. It takes hours.
+
+```bash
+sudo restic -r /mnt/system_backup/druv-media --password-file /etc/resticprofile/secrets/druv.pass \
+  restore latest --target /
+```
+
+If the disk is lost too, they are gone. Sonarr and Radarr show them as missing and can search for them again.
 
 ## Test this without an emergency
 

@@ -81,6 +81,47 @@ druv-full-check:
     read-data: true
     schedule: "*-*-16 08:00:00"
     schedule-lock-wait: 1h
+# ------------------------------------------------ large media, local disk only
+# A repository of its own, so that no B2 job can ever upload it. Do not add a
+# copy section here.
+druv-media:
+  inherit: base
+  repository: /mnt/system_backup/druv-media
+  password-file: /etc/resticprofile/secrets/druv.pass
+  lock: /run/lock/resticprofile-druv-media.lock
+  backup:
+    schedule: "*-*-* 07:30:00"
+    schedule-lock-wait: 1h
+    host: druv
+    tag: media
+    one-file-system: true
+    # Video and audio do not compress. Large packs mean fewer files.
+    compression: "off"
+    pack-size: 64
+    source: /data/media
+    # Saved by the druv profile, or only passing through.
+    exclude:
+      - /data/media/music
+      - /data/media/books/ebooks
+      - /data/media/books/ingest
+  retention:
+    after-backup: true
+    host: druv
+    tag: media
+    path: false
+    group-by: host,tags
+    # A deleted film stays on the disk until its last snapshot expires.
+    keep-daily: 7
+    keep-weekly: 4
+    prune: false
+  prune:
+    schedule: "Sun *-*-* 11:00:00"
+    schedule-lock-wait: 3h
+  check:
+    # Reading everything takes hours; ten random percent each month.
+    read-data-subset: 10%
+    schedule: "*-*-17 11:00:00"
+    schedule-lock-wait: 3h
 # ------------------------------------------------------- offsite copy: homelab
 druv-b2-copy:
   inherit: local-base

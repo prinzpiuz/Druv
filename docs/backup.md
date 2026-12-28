@@ -7,6 +7,7 @@ restic makes the backups. resticprofile holds the settings and the timers. Both 
 ```
 databases ── backup-dump ──┐
 files ─────────────────────┴─> /mnt/system_backup/druv ── restic copy ──> B2 bucket 1
+movies, TV, audiobooks ────> /mnt/system_backup/druv-media   (local disk only, not B2)
 laptop ────────────────────> /mnt/system_backup/E470 ── restic copy ──> B2 bucket 2
 ```
 
@@ -14,7 +15,9 @@ laptop ────────────────────> /mnt/system
 
 `/configs`, `/data`, `/home/druv` (the repo with every `.env`), `/etc`, `/root`, `/usr/local`, `/var/lib/tailscale` and the crontabs. A new folder under `/configs` or `/data` is included automatically.
 
-Not saved: movies, TV, audiobooks, podcasts, torrents, downloads, `/data/music-retired`, caches and logs. The list is [`excludes.txt`](../backup/host/excludes.txt).
+Movies, TV, audiobooks and everything else in `/data/media` go to a separate repository, `druv-media`, on the external disk only. They are **not** copied to B2, so they are lost if the server and that disk are both lost.
+
+Not saved: torrents, downloads, `/data/music-retired`, caches and logs. The list is [`excludes.txt`](../backup/host/excludes.txt).
 
 Databases need care, because a copy of a live database file can be broken:
 
@@ -32,14 +35,17 @@ A new PostgreSQL **container** must be added to `PG_CONTAINERS` in `backup-dump`
 |---|---|
 | Daily 01:00 | Dump databases, back up, apply retention |
 | Daily 06:30, 06:45 | Copy `druv` and `E470` to B2 |
+| Daily 07:30 | Back up movies, TV and audiobooks (`druv-media`) |
 | Sun 05:40, 06:10 | Prune and check the local `druv` repository |
 | Sun 09:30-10:00 | Retention and prune on B2 |
 | 3rd and 4th, 10:00 | Check 5% of the data on B2 |
+| Sun 11:00 | Prune `druv-media` |
 | 16th, 08:00 | Read and check all local `druv` data |
+| 17th, 11:00 | Check 10% of the `druv-media` data |
 
 The dump must not run at 02:00 (daily) or 00:00 (Sunday). At those times cron runs `down_and_up.sh`, which stops the databases.
 
-Retention: everything from the last 2 days, then 7 daily, 4 weekly, 12 monthly, 2 yearly. The laptop alone prunes the local `E470` repository.
+Retention: everything from the last 2 days, then 7 daily, 4 weekly, 12 monthly, 2 yearly. `druv-media` keeps 7 daily and 4 weekly backups, so a deleted film can be restored for about a month. The laptop alone prunes the local `E470` repository.
 
 ## Set up
 
@@ -71,6 +77,12 @@ Do the steps in order. Part 1 works without B2.
    ```bash
    for p in druv druv-full-check; do sudo resticprofile -n $p schedule; done
    systemctl list-timers 'resticprofile-*'
+   ```
+6. Back up movies, TV and audiobooks. This repository uses the same password. The first run copies about 280 GB, so allow several hours. Run it in `tmux` or `screen`, so that it continues if your SSH session ends. If it stops, run it again: it reuses what is already saved.
+   ```bash
+   sudo resticprofile -n druv-media init
+   sudo resticprofile -n druv-media backup
+   sudo resticprofile -n druv-media schedule
    ```
 
 ### Part 2: B2
