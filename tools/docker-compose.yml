@@ -25,7 +25,7 @@ services:
     ports:
       - 9090:9090
     volumes:
-      # Under /configs, so Backrest backs it up.
+      # Backed up: see docs/backup.md.
       - /configs/linkding:/etc/linkding/data
     environment:
       - LD_SUPERUSER_NAME=${LINKDING_SUPERUSER_NAME}

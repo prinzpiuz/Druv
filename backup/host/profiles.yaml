@@ -1,0 +1,186 @@
+# yaml-language-server: $schema=https://creativeprojects.github.io/resticprofile/jsonschema/config-1.json
+# Homelab backups. backup/host/install.sh copies this file to /etc/resticprofile.
+# Edit it here, then run the installer again. See docs/backup.md.
+#
+# Free time on the backup disk (times are the server's local time):
+#   00:00 Sun and 02:00 daily  down_and_up.sh restarts every container (cron)
+#   03:00-03:45 daily          laptop backup       04:00-05:30 Sun  laptop prune, check
+#   00/06/12/18:00 daily       laptop notes        06:00 on the 1st laptop data check
+#   02:00 on the 15th          Backrest reads all of E470
+version: "1"
+
+global:
+  restic-binary: /usr/local/bin/restic
+  priority: low
+  ionice: true
+  ionice-class: 2
+  ionice-level: 7
+  # Wait for another restic job instead of failing at once.
+  restic-lock-retry-after: 1m
+
+# Shared by every profile below. Has no schedule, so inheriting is safe.
+base:
+  # Only root can write here.
+  cache-dir: /var/cache/restic
+  run-after-fail: /usr/local/sbin/backup-notify fail
+
+local-base:
+  inherit: base
+  repository: /mnt/system_backup/druv
+  password-file: /etc/resticprofile/secrets/druv.pass
+  # One job at a time on this repository.
+  lock: /run/lock/resticprofile-druv.lock
+
+# ---------------------------------------------------------------- local copy
+druv:
+  inherit: local-base
+  backup:
+    # The dump must finish before 02:00, when cron stops the databases.
+    schedule: "*-*-* 01:00:00"
+    schedule-lock-wait: 30m
+    run-before: /usr/local/sbin/backup-dump
+    # A failed dump does not stop the backup, but it does raise the alert.
+    run-after:
+      - /usr/local/sbin/backup-dump --verify
+      - /usr/local/sbin/backup-notify ok backup
+    host: druv
+    tag: druv
+    one-file-system: true
+    exclude-caches: true
+    exclude-file:
+      - /etc/resticprofile/excludes.txt
+      # Live SQLite files that backup-dump copied safely.
+      - /var/backups/druv/sqlite.exclude
+    source:
+      - /configs
+      - /data
+      - /etc
+      - /home/druv
+      - /root
+      - /usr/local
+      - /var/backups/druv
+      - /var/lib/tailscale
+      - /var/spool/cron
+  retention:
+    after-backup: true
+    host: druv
+    tag: druv
+    path: false
+    group-by: host,tags
+    keep-within: 2d
+    keep-daily: 7
+    keep-weekly: 4
+    keep-monthly: 12
+    keep-yearly: 2
+    prune: false
+  prune:
+    schedule: "Sun *-*-* 05:40:00"
+    schedule-lock-wait: 1h
+  check:
+    schedule: "Sun *-*-* 06:10:00"
+    schedule-lock-wait: 1h
+
+druv-full-check:
+  inherit: local-base
+  check:
+    read-data: true
+    schedule: "*-*-16 08:00:00"
+    schedule-lock-wait: 1h
+
+# ------------------------------------------------------- offsite copy: homelab
+druv-b2-copy:
+  inherit: local-base
+  lock: /run/lock/resticprofile-b2-druv.lock
+  env-file: /etc/resticprofile/secrets/b2-druv.env
+  copy:
+    schedule: "*-*-* 06:30:00"
+    schedule-lock-wait: 1h
+    repository-file: /etc/resticprofile/secrets/b2-druv.repo
+    password-file: /etc/resticprofile/secrets/b2-druv.pass
+    run-after: /usr/local/sbin/backup-notify ok copy-druv
+
+druv-b2:
+  inherit: base
+  lock: /run/lock/resticprofile-b2-druv.lock
+  env-file: /etc/resticprofile/secrets/b2-druv.env
+  repository-file: /etc/resticprofile/secrets/b2-druv.repo
+  password-file: /etc/resticprofile/secrets/b2-druv.pass
+  # restic copy does not copy deletions, so B2 needs its own forget and prune.
+  forget:
+    schedule: "Sun *-*-* 09:30:00"
+    schedule-lock-wait: 6h
+    host: druv
+    tag: druv
+    group-by: host,tags
+    keep-within: 2d
+    keep-daily: 7
+    keep-weekly: 4
+    keep-monthly: 12
+    keep-yearly: 2
+    prune: true
+  check:
+    read-data-subset: 5%
+    schedule: "*-*-03 10:00:00"
+    schedule-lock-wait: 6h
+
+# -------------------------------------------------------- offsite copy: laptop
+# The laptop alone prunes the local E470 repository. Only read it here.
+e470-b2-copy:
+  inherit: base
+  repository: /mnt/system_backup/E470
+  password-file: /etc/resticprofile/secrets/e470.pass
+  lock: /run/lock/resticprofile-b2-e470.lock
+  env-file: /etc/resticprofile/secrets/b2-e470.env
+  copy:
+    schedule: "*-*-* 06:45:00"
+    schedule-lock-wait: 1h
+    # Applies to the source only. A lock written by root could not be read by
+    # the laptop, which logs in as the druv user, and would fail its backups.
+    no-lock: true
+    repository-file: /etc/resticprofile/secrets/b2-e470.repo
+    password-file: /etc/resticprofile/secrets/b2-e470.pass
+    run-after: /usr/local/sbin/backup-notify ok copy-e470
+
+e470-b2-base:
+  inherit: base
+  lock: /run/lock/resticprofile-b2-e470.lock
+  env-file: /etc/resticprofile/secrets/b2-e470.env
+  repository-file: /etc/resticprofile/secrets/b2-e470.repo
+  password-file: /etc/resticprofile/secrets/b2-e470.pass
+
+# Same tiers as the laptop's own profiles. If a tag does not match, nothing is
+# deleted.
+e470-b2-system:
+  inherit: e470-b2-base
+  forget:
+    schedule: "Sun *-*-* 09:45:00"
+    schedule-lock-wait: 6h
+    tag: system
+    group-by: host,tags
+    keep-within: 2d
+    keep-daily: 7
+    keep-weekly: 4
+    keep-monthly: 12
+    keep-yearly: 2
+    prune: false
+
+e470-b2-notes:
+  inherit: e470-b2-base
+  forget:
+    schedule: "Sun *-*-* 10:00:00"
+    schedule-lock-wait: 6h
+    tag: notes
+    group-by: host,tags
+    keep-within: 2d
+    keep-daily: 30
+    keep-weekly: 8
+    keep-monthly: 12
+    # Prunes for both E470 profiles.
+    prune: true
+
+e470-b2-check:
+  inherit: e470-b2-base
+  check:
+    read-data-subset: 5%
+    schedule: "*-*-04 10:00:00"
+    schedule-lock-wait: 6h

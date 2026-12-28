@@ -1,0 +1,3 @@
+#!/bin/sh
+# smartd's "-M exec" accepts a path only, without arguments.
+exec /usr/local/sbin/backup-notify smart

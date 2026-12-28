@@ -1,0 +1,52 @@
+#!/bin/bash
+# backup-notify fail       Telegram message about a failed resticprofile job.
+# backup-notify ok <job>   ping the external monitor for that job, if it has one.
+# backup-notify test       send a test message.
+# backup-notify smart      called by smartd (docs/backup.md).
+#
+# Settings: /etc/resticprofile/secrets/notify.env
+set -uo pipefail
+
+# shellcheck disable=SC1091
+. /etc/resticprofile/secrets/notify.env
+
+# The URL holds the bot token. curl reads it from stdin, so it does not show in ps.
+telegram() {
+    if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+        echo "backup-notify: Telegram is not configured in notify.env" >&2
+        return 1
+    fi
+    curl -fsS --max-time 20 --retry 5 --retry-connrefused -o /dev/null \
+        --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" \
+        --data-urlencode "text=${1:0:3500}" \
+        -K - <<< "url = \"${TELEGRAM_API:-https://api.telegram.org}/bot$TELEGRAM_BOT_TOKEN/sendMessage\""
+}
+
+case "${1:-}" in
+    fail)
+        telegram "Backup FAILED on $(hostname)
+Job: ${PROFILE_NAME:-?} ${PROFILE_COMMAND:-?}
+${ERROR_MESSAGE:-}
+${ERROR_STDERR:-}
+
+Log: journalctl -u 'resticprofile-*' --since today"
+        ;;
+    ok)
+        case "${2:-}" in
+            backup) url=${HEALTHCHECK_BACKUP_URL:-} ;;
+            copy-druv) url=${HEALTHCHECK_COPY_DRUV_URL:-} ;;
+            copy-e470) url=${HEALTHCHECK_COPY_E470_URL:-} ;;
+            *) url= ;;
+        esac
+        # A failed ping must not mark a good backup as failed. The monitor
+        # raises its own alert when pings stop.
+        [ -z "$url" ] || curl -fsS --max-time 20 --retry 5 -o /dev/null "$url" || true
+        ;;
+    test) telegram "Backup alerts work on $(hostname)." ;;
+    smart) telegram "Disk warning on $(hostname)
+${SMARTD_MESSAGE:-no message}" ;;
+    *)
+        echo "Usage: backup-notify fail | ok <job> | test | smart" >&2
+        exit 2
+        ;;
+esac

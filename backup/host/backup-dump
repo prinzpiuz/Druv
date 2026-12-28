@@ -1,0 +1,157 @@
+#!/bin/bash
+# Saves consistent copies of every live database to /var/backups/druv, before
+# restic runs. Copying a live database file can save a half-written state.
+#
+# backup-dump           make the dumps. Always exits 0, so that one bad database
+#                       does not stop the backup of everything else.
+# backup-dump --verify  exit 1 if the last run had failures (this raises the alert).
+set -uo pipefail
+umask 077
+
+STAGING=/var/backups/druv
+FAILURES=$STAGING/failures
+SQLITE_EXCLUDE=$STAGING/sqlite.exclude
+PG_CONTAINERS=(shared-postgres dawarich_db)
+# Not searched for SQLite files. Keep in step with excludes.txt.
+SKIP_DATA=(media torrents usenet slskd music-retired qdrant_storage postgres)
+
+log() { echo "[backup-dump] $*"; }
+
+fail() {
+    log "FAILED: $*" >&2
+    echo "$*" >> "$FAILURES"
+}
+
+dump_postgres() {
+    local container=$1 out=$STAGING/postgres/$1 databases db
+    mkdir -p "$out"
+    # $POSTGRES_USER is expanded inside the container.
+    # shellcheck disable=SC2016
+    if ! docker exec "$container" sh -c 'pg_dumpall -U "$POSTGRES_USER" --globals-only' > "$out/globals.tmp"; then
+        fail "PostgreSQL $container: roles"
+        rm -f "$out/globals.tmp"
+        return
+    fi
+    mv "$out/globals.tmp" "$out/globals.sql"
+
+    # shellcheck disable=SC2016
+    if ! databases=$(docker exec "$container" sh -c 'psql -U "$POSTGRES_USER" -d postgres -tAc "SELECT datname FROM pg_database WHERE NOT datistemplate AND datname <> '\''postgres'\''"'); then
+        fail "PostgreSQL $container: list of databases"
+        return
+    fi
+    if [ -z "$databases" ]; then
+        fail "PostgreSQL $container: no databases found"
+        return
+    fi
+
+    # Remove dumps of databases that no longer exist.
+    local file
+    for file in "$out"/db-*.sql; do
+        [ -e "$file" ] || continue
+        db=${file##*/db-}
+        grep -qxF -- "${db%.sql}" <<< "$databases" || rm -f "$file"
+    done
+
+    while IFS= read -r db; do
+        # Plain SQL: restic deduplicates it well between runs.
+        # shellcheck disable=SC2016
+        if docker exec "$container" sh -c 'pg_dump -U "$POSTGRES_USER" --create --clean --if-exists -d "$1"' sh "$db" > "$out/db.tmp"; then
+            mv "$out/db.tmp" "$out/db-$db.sql"
+            log "PostgreSQL $container: $db"
+        else
+            fail "PostgreSQL $container: $db"
+            rm -f "$out/db.tmp"
+        fi
+    done <<< "$databases"
+}
+
+is_sqlite() { [ "$(head -c 15 -- "$1" 2> /dev/null | tr -d '\0')" = "SQLite format 3" ]; }
+
+dump_sqlite_file() {
+    local source=$1 target=$STAGING/sqlite$1 tmp try
+    tmp=$(dirname "$target")/dump.tmp
+    mkdir -p "$(dirname "$target")"
+    for try in 1 2 3; do
+        rm -f "$tmp"
+        # The open read transaction pins one version of the database. Without it,
+        # .backup starts again after every write by the app, and on a busy
+        # database it never ends.
+        if (cd "$(dirname "$target")" && timeout 300 sqlite3 -bail -cmd '.timeout 20000' \
+            -cmd 'BEGIN' -cmd 'SELECT count(*) FROM sqlite_master' \
+            "$source" '.backup dump.tmp' > /dev/null) \
+            && sqlite3 "$tmp" 'SELECT count(*) FROM sqlite_master' > /dev/null; then
+            # Owner and mode, so a restore puts them back.
+            chown --reference="$source" "$tmp"
+            chmod --reference="$source" "$tmp"
+            mv "$tmp" "$target"
+            return 0
+        fi
+        sleep "$((try * 2))"
+    done
+    rm -f "$tmp"
+    return 1
+}
+
+dump_sqlite() {
+    local roots=(/configs) dir name skip source pattern count=0
+    for dir in /data/*/; do
+        name=$(basename "$dir")
+        for skip in "${SKIP_DATA[@]}"; do
+            [ "$name" = "$skip" ] && continue 2
+        done
+        roots+=("/data/$name")
+    done
+    for dir in /data/media/music /data/media/books/ebooks; do
+        [ -d "$dir" ] && roots+=("$dir")
+    done
+
+    : > "$STAGING/seen"
+    while IFS= read -r -d '' source; do
+        is_sqlite "$source" || continue
+        echo "$STAGING/sqlite$source" >> "$STAGING/seen"
+        if dump_sqlite_file "$source"; then
+            count=$((count + 1))
+            # Exclude the live file only when its dump worked. If the dump
+            # failed, the live file is still better than nothing.
+            pattern=$(sed 's/[][*?\\]/\\&/g; s/\$/$$/g' <<< "$source")
+            printf '%s\n' "$pattern" "$pattern-wal" "$pattern-shm" "$pattern-journal" >> "$SQLITE_EXCLUDE"
+        else
+            fail "SQLite $source"
+        fi
+    done < <(find "${roots[@]}" -xdev -type f -size +0 \
+        \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0)
+    log "SQLite: $count databases"
+
+    # Remove dumps of databases that no longer exist.
+    find "$STAGING/sqlite" -type f -print0 | while IFS= read -r -d '' source; do
+        grep -qxF -- "$source" "$STAGING/seen" || rm -f -- "$source"
+    done
+    rm -f "$STAGING/seen"
+}
+
+if [ "${1:-}" = "--verify" ]; then
+    if [ ! -f "$FAILURES" ]; then
+        echo "backup-dump has not run"
+        exit 1
+    fi
+    if [ -s "$FAILURES" ]; then
+        echo "Files are backed up, but these database dumps failed:" >&2
+        cat "$FAILURES" >&2
+        exit 1
+    fi
+    exit 0
+fi
+
+mkdir -p "$STAGING"/{postgres,sqlite}
+: > "$FAILURES"
+: > "$SQLITE_EXCLUDE"
+
+for container in "${PG_CONTAINERS[@]}"; do
+    dump_postgres "$container"
+done
+dump_sqlite
+# Lets a restore install the same packages.
+dpkg --get-selections > "$STAGING/packages.txt" || fail "package list"
+date --iso-8601=seconds > "$STAGING/finished-at"
+log "Done, $(wc -l < "$FAILURES") failure(s)."
+exit 0

@@ -1,0 +1,90 @@
+#!/bin/bash
+# Second half of a restore: puts the database dumps back. Run it after restic
+# has restored /configs, /data, /home/druv and /var/backups/druv, and before the
+# stacks start. See docs/restore.md.
+#
+# sudo backup-restore-data
+set -euo pipefail
+
+STAGING=/var/backups/druv
+COMPOSE_DIR=/home/druv/druv_setup
+declare -A PG_DATA=(
+    [shared-postgres]=/data/postgres
+    [dawarich_db]=/data/dawarich/dawarich_db_data
+)
+
+log() { echo "[backup-restore-data] $*"; }
+die() {
+    echo "[backup-restore-data] ERROR: $*" >&2
+    exit 1
+}
+
+check_state() {
+    [ "$(id -u)" -eq 0 ] || die "run this with sudo"
+    [ -d "$STAGING/sqlite" ] || die "$STAGING is missing: restore the snapshot first"
+    [ -f "$COMPOSE_DIR/.env" ] || die "$COMPOSE_DIR/.env is missing: restore the snapshot first"
+    # This script overwrites databases. Never do that on a live server.
+    [ -z "$(docker ps -q)" ] || die "containers are running; this is only for a new server with no containers started"
+    local container
+    for container in "${!PG_DATA[@]}"; do
+        [ -d "$STAGING/postgres/$container" ] || die "no dump for $container in $STAGING/postgres"
+        [ -z "$(ls -A "${PG_DATA[$container]}" 2> /dev/null)" ] \
+            || die "${PG_DATA[$container]} is not empty. Move it away first."
+    done
+}
+
+restore_sqlite() {
+    local dump target count=0
+    while IFS= read -r -d '' dump; do
+        target=${dump#"$STAGING/sqlite"}
+        [ -d "$(dirname "$target")" ] || die "$(dirname "$target") is missing"
+        # A left-over -wal file would be applied to the restored database.
+        rm -f -- "$target-wal" "$target-shm" "$target-journal"
+        cp --preserve=mode,ownership,timestamps -- "$dump" "$target"
+        count=$((count + 1))
+    done < <(find "$STAGING/sqlite" -type f -print0)
+    log "SQLite: $count databases restored"
+}
+
+wait_for_postgres() {
+    local i
+    # Over TCP: during first start the image runs a temporary server that
+    # listens on the socket only.
+    for i in $(seq 1 90); do
+        # shellcheck disable=SC2016
+        docker exec "$1" sh -c 'pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER"' && return 0
+        sleep 2
+    done
+    die "$1 did not start after $((i * 2)) seconds: docker logs $1"
+}
+
+restore_postgres() {
+    local container=$1 file
+    wait_for_postgres "$container"
+    log "$container: roles (\"already exists\" errors are normal here)"
+    # shellcheck disable=SC2016
+    docker exec -i "$container" sh -c 'psql -q -U "$POSTGRES_USER" -d postgres' \
+        < "$STAGING/postgres/$container/globals.sql"
+    for file in "$STAGING/postgres/$container"/db-*.sql; do
+        log "$container: $(basename "$file")"
+        # shellcheck disable=SC2016
+        docker exec -i "$container" sh -c 'psql -q -o /dev/null -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres' \
+            < "$file"
+    done
+}
+
+check_state
+restore_sqlite
+
+cd "$COMPOSE_DIR"
+# In a subshell: .env also sets COMPOSE_DIR and other names.
+# shellcheck disable=SC1091
+read -r network subnet < <(. ./.env && echo "$NETWORK_NAME $NETWORK_SUBNET")
+export COMPOSE_ENV_FILES=.env,version.env
+docker network inspect "$network" > /dev/null 2>&1 \
+    || docker network create --subnet="$subnet" "$network"
+docker compose up -d "${!PG_DATA[@]}"
+for container in "${!PG_DATA[@]}"; do
+    restore_postgres "$container"
+done
+log "All databases restored. Start the stacks: cd $COMPOSE_DIR && ./down_and_up.sh --all"

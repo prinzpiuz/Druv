@@ -1,0 +1,30 @@
+# Read by restic (backup/host/profiles.yaml). A new folder under /configs or
+# /data is backed up unless a line here excludes it.
+
+# --- media: only music and ebooks are kept ---
+/data/media/*
+!/data/media/music
+!/data/media/books
+/data/media/books/*
+!/data/media/books/ebooks
+
+# --- downloads and leftovers ---
+/data/torrents
+/data/usenet
+/data/slskd/downloads
+/data/music-retired
+/data/qdrant_storage
+/data/unpackerr*.log
+
+# --- live PostgreSQL files: backup-dump saves them as SQL ---
+/data/postgres
+/data/dawarich/dawarich_db_data
+
+# --- caches and logs, rebuilt by the apps ---
+/configs/backrest/cache
+/configs/jellyfin/cache
+/configs/jellyfin/log
+/configs/jellyfin/transcodes
+/configs/*/logs
+/home/druv/.cache
+/root/.cache
