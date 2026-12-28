@@ -8,7 +8,6 @@
 #   00/06/12/18:00 daily       laptop notes        06:00 on the 1st laptop data check
 #   02:00 on the 15th          Backrest reads all of E470
 version: "1"
-
 global:
   restic-binary: /usr/local/bin/restic
   priority: low
@@ -17,20 +16,17 @@ global:
   ionice-level: 7
   # Wait for another restic job instead of failing at once.
   restic-lock-retry-after: 1m
-
 # Shared by every profile below. Has no schedule, so inheriting is safe.
 base:
   # Only root can write here.
   cache-dir: /var/cache/restic
   run-after-fail: /usr/local/sbin/backup-notify fail
-
 local-base:
   inherit: base
   repository: /mnt/system_backup/druv
   password-file: /etc/resticprofile/secrets/druv.pass
   # One job at a time on this repository.
   lock: /run/lock/resticprofile-druv.lock
-
 # ---------------------------------------------------------------- local copy
 druv:
   inherit: local-base
@@ -79,14 +75,12 @@ druv:
   check:
     schedule: "Sun *-*-* 06:10:00"
     schedule-lock-wait: 1h
-
 druv-full-check:
   inherit: local-base
   check:
     read-data: true
     schedule: "*-*-16 08:00:00"
     schedule-lock-wait: 1h
-
 # ------------------------------------------------------- offsite copy: homelab
 druv-b2-copy:
   inherit: local-base
@@ -98,7 +92,6 @@ druv-b2-copy:
     repository-file: /etc/resticprofile/secrets/b2-druv.repo
     password-file: /etc/resticprofile/secrets/b2-druv.pass
     run-after: /usr/local/sbin/backup-notify ok copy-druv
-
 druv-b2:
   inherit: base
   lock: /run/lock/resticprofile-b2-druv.lock
@@ -122,7 +115,6 @@ druv-b2:
     read-data-subset: 5%
     schedule: "*-*-03 10:00:00"
     schedule-lock-wait: 6h
-
 # -------------------------------------------------------- offsite copy: laptop
 # The laptop alone prunes the local E470 repository. Only read it here.
 e470-b2-copy:
@@ -140,14 +132,12 @@ e470-b2-copy:
     repository-file: /etc/resticprofile/secrets/b2-e470.repo
     password-file: /etc/resticprofile/secrets/b2-e470.pass
     run-after: /usr/local/sbin/backup-notify ok copy-e470
-
 e470-b2-base:
   inherit: base
   lock: /run/lock/resticprofile-b2-e470.lock
   env-file: /etc/resticprofile/secrets/b2-e470.env
   repository-file: /etc/resticprofile/secrets/b2-e470.repo
   password-file: /etc/resticprofile/secrets/b2-e470.pass
-
 # Same tiers as the laptop's own profiles. If a tag does not match, nothing is
 # deleted.
 e470-b2-system:
@@ -163,7 +153,6 @@ e470-b2-system:
     keep-monthly: 12
     keep-yearly: 2
     prune: false
-
 e470-b2-notes:
   inherit: e470-b2-base
   forget:
@@ -177,7 +166,6 @@ e470-b2-notes:
     keep-monthly: 12
     # Prunes for both E470 profiles.
     prune: true
-
 e470-b2-check:
   inherit: e470-b2-base
   check:
