@@ -10,3 +10,5 @@ Explanations of how parts of this homelab work and how to look after them. Setup
 | [vpn.md](vpn.md) | gluetun with AirVPN: why forwarded ports matter for Soulseek and BitTorrent, setup steps, qBittorrent settings, and sharing the music library through slskd |
 | [books.md](books.md) | Ebooks and audiobooks: folder layout, Calibre-Web-Automated, Audiobookshelf and Shelfmark, the Kindle (KOReader) setup, and moving the old book folder |
 | [feeds.md](feeds.md) | Miniflux, RSS-Bridge and RSSHub: feed URLs for each kind of source, reading on the Kindle, moving from Feedly, and the shared Postgres |
+| [backup.md](backup.md) | Backups with restic: what is saved, the schedule, setup with the local disk and Backblaze B2, alerts, and troubleshooting |
+| [restore.md](restore.md) | Rebuild the server on new hardware from the backup, step by step, and how to test that safely |

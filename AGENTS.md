@@ -84,7 +84,7 @@ Deliberate pins. Do not change these without the owner:
 8. Add an entry to `infra/configs/homepage/services.yaml` if the owner wants it on the dashboard.
 9. Run the verify commands.
 
-Backups: Backrest mounts only `/configs` (read-only). Anything under `/data` is not backed up unless the owner adds the path to Backrest. Say so in the PR when a new service keeps state in `/data`.
+Backups: resticprofile on the host backs up all of `/configs` and `/data`, except what `backup/host/excludes.txt` lists. SQLite files are found automatically. A new PostgreSQL container must be added to `backup/host/backup-dump` and `backup/host/backup-restore-data`. Exclude a new service's downloads and caches. See `docs/backup.md`.
 
 ## Networking rules
 

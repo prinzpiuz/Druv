@@ -136,11 +136,7 @@ The `shared-postgres` service (infra stack) is meant to hold the databases of al
   CREATE ROLE <app> LOGIN PASSWORD '<password>';
   CREATE DATABASE <app> OWNER <app>;
   ```
-- **Backups:** `/data` is not backed up by Backrest, and copying the files of a running database is not safe anyway. Dump it to `/configs`, which Backrest does back up:
-  ```bash
-  docker exec shared-postgres pg_dumpall -U postgres | gzip > /configs/postgres-backup/all.sql.gz
-  ```
-  Run this daily, for example from cron, before Backrest's backup.
+- **Backups:** `backup-dump` saves every database in this server each night, new ones included. See [backup.md](backup.md).
 
 ## Troubleshooting
 

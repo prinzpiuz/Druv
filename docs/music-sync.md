@@ -194,7 +194,7 @@ music-sync adds the songs you like in YouTube Music to the playlist `Liked`. Fro
    Paste the headers, then press Enter and Ctrl+D.
 4. Check it: `docker exec music-sync python3 /app/music_sync.py --once`. The report has "YouTube Music likes: N new".
 
-`ytmusic-browser.json` holds your YouTube sign-in cookie. Treat it like a password. It is in `/configs/music-sync/`, which is not in the repo. Backrest backs it up.
+`ytmusic-browser.json` holds your YouTube sign-in cookie. Treat it like a password. It is in `/configs/music-sync/`, which is not in the repo. It is [backed up](backup.md), encrypted.
 
 To turn the likes off, delete `ytmusic-browser.json`.
 
@@ -240,7 +240,7 @@ The easy way is the [`Delete` playlist](#delete-and-wrong-playlists). Deleting a
 | `/data/media/music/.music-sync-staging/` | `/music/.music-sync-staging/` | Upgrades waiting to be checked, and those that failed a check. The leading dot hides it from Navidrome and beets. |
 | `/data/music-retired/` | `/retired/` | Old files replaced by upgrades. **Not backed up.** Empty it by hand once you have checked the upgrades. |
 
-Backrest backs up everything under `/configs/music-sync`.
+Everything under `/configs/music-sync` and the music library itself are [backed up](backup.md).
 
 ## Settings
 

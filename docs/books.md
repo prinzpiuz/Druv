@@ -36,7 +36,7 @@ All under `/data/media/books/`:
 
 Audiobookshelf's covers, cache and own backups are in `/data/audiobookshelf/metadata`, outside the library.
 
-**Backups:** Backrest backs up `/configs` only, which holds each app's settings and user data (Audiobookshelf's database and listening progress, CWA's users and reading progress). The books themselves and the Calibre library database `ebooks/metadata.db` are under `/data` and are **not** backed up. Add `/data/media/books/ebooks` to Backrest if you want the library metadata kept.
+**Backups:** each app's settings (`/configs`) and the Calibre library (`ebooks/`) are backed up. Audiobooks and podcasts are backed up to the external disk only, not to B2. See [backup.md](backup.md).
 
 ## Moving the old book folder (once)
 

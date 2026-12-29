@@ -130,7 +130,9 @@ How it works, its files and settings, and troubleshooting: [docs/music-sync.md](
 
 | Name | Description | Config |
 |------|-------------|--------|
-| [Backrest](https://github.com/garethgeorge/backrest) | Simple backup management |  /configs |
+| [Backrest](https://github.com/garethgeorge/backrest) | Browse the restic repositories, monthly full check of the laptop's |  /configs |
+
+The backups themselves run on the host with resticprofile, not in Docker: see [docs/backup.md](docs/backup.md) and [docs/restore.md](docs/restore.md).
 
 ---
 
