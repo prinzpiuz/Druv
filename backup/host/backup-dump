@@ -76,10 +76,13 @@ dump_sqlite_file() {
         # The open read transaction pins one version of the database. Without it,
         # .backup starts again after every write by the app, and on a busy
         # database it never ends.
+        # PRAGMA schema_version starts that transaction without reading the table
+        # definitions. Any normal query reads them, and fails when an app uses
+        # syntax newer than Debian's sqlite3 (Audiobookshelf's triggers do).
         if (cd "$(dirname "$target")" && timeout 300 sqlite3 -bail -cmd '.timeout 20000' \
-            -cmd 'BEGIN' -cmd 'SELECT count(*) FROM sqlite_master' \
+            -cmd 'BEGIN' -cmd 'PRAGMA schema_version' \
             "$source" '.backup dump.tmp' > /dev/null) \
-            && sqlite3 "$tmp" 'SELECT count(*) FROM sqlite_master' > /dev/null; then
+            && sqlite3 "$tmp" 'PRAGMA schema_version' > /dev/null; then
             # Owner and mode, so a restore puts them back.
             chown --reference="$source" "$tmp"
             chmod --reference="$source" "$tmp"
