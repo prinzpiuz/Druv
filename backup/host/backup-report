@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Daily Telegram report: how old is the newest backup in each repository?
+
+It only reads, and never locks: a lock written by root in the E470 repository
+could not be read by the laptop, and would fail its backups.
+
+backup-report           send the report to Telegram
+backup-report --print   print it only
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+DISK = "/mnt/system_backup"
+SECRETS = Path("/etc/resticprofile/secrets")
+
+# (name, repository, password file, tag, hours until it counts as late).
+# A repository named b2-... is read from secrets/<name>.repo and .env.
+# The laptop may be off for a night, so it gets more time.
+BACKUPS = [
+    ("Laptop system", f"{DISK}/E470", "e470", "system", 36),
+    ("Laptop notes", f"{DISK}/E470", "e470", "notes", 36),
+    ("Homelab", f"{DISK}/druv", "druv", "druv", 26),
+    ("Media", f"{DISK}/druv-media", "druv", "media", 26),
+    ("B2 laptop system", "b2-e470", "b2-e470", "system", 54),
+    ("B2 laptop notes", "b2-e470", "b2-e470", "notes", 54),
+    ("B2 homelab", "b2-druv", "b2-druv", "druv", 32),
+]
+
+
+class Problem(Exception):
+    pass
+
+
+def read_env(path):
+    lines = (line.partition("=") for line in path.read_text().splitlines())
+    return {key: value for key, _, value in lines if key.startswith("AWS_")}
+
+
+def list_snapshots(repository, password):
+    env = dict(os.environ)
+    if repository.startswith("b2-"):
+        repo_file = SECRETS / f"{repository}.repo"
+        if not repo_file.exists() or not repo_file.read_text().strip():
+            raise Problem("not set up yet")
+        env.update(read_env(SECRETS / f"{repository}.env"))
+        repo_args = ["--repository-file", str(repo_file)]
+    else:
+        if not os.path.ismount(DISK):
+            raise Problem("the backup disk is not mounted")
+        repo_args = ["-r", repository]
+    command = ["/usr/local/bin/restic", *repo_args, "--no-lock", "--json"]
+    command += ["--password-file", str(SECRETS / f"{password}.pass")]
+    command += ["--cache-dir", "/var/cache/restic", "snapshots"]
+    try:
+        result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        raise Problem("no answer after 10 minutes") from None
+    if result.returncode != 0:
+        lines = result.stderr.strip().splitlines() or [f"exit status {result.returncode}"]
+        try:
+            reason = json.loads(lines[-1])["message"]
+        except (ValueError, KeyError, TypeError):
+            reason = lines[-1]
+        raise Problem(f"cannot read the repository: {reason[:200]}")
+    return json.loads(result.stdout) or []
+
+
+def parse_time(text):
+    # restic writes nanoseconds, which Python 3.11 does not accept.
+    return datetime.fromisoformat(re.sub(r"(\.\d{6})\d*", r"\1", text).replace("Z", "+00:00"))
+
+
+def describe(snapshots, tag, max_hours, now):
+    """Returns (is_ok, text)."""
+    times = [parse_time(s["time"]) for s in snapshots if tag in (s.get("tags") or [])]
+    if not times:
+        return False, f"no backup with the tag '{tag}'"
+    age = now - max(times)
+    hours = age.total_seconds() / 3600
+    age_text = f"{hours:.0f} h" if hours < 48 else f"{hours / 24:.0f} days"
+    last_day = sum(now - t <= timedelta(hours=24) for t in times)
+    text = f"{max(times).astimezone():%d %b %H:%M} ({age_text} ago), {last_day} in the last 24 h"
+    return hours <= max_hours, text
+
+
+def main():
+    now = datetime.now(timezone.utc)
+    cache, lines, problems = {}, [], 0
+    for name, repository, password, tag, max_hours in BACKUPS:
+        # One unreadable repository must not stop the report on the others.
+        try:
+            if repository not in cache:
+                try:
+                    cache[repository] = list_snapshots(repository, password)
+                except Problem as error:
+                    cache[repository] = error
+            if isinstance(cache[repository], Problem):
+                raise cache[repository]
+            ok, text = describe(cache[repository], tag, max_hours, now)
+        except Exception as error:  # noqa: BLE001
+            ok, text = False, str(error) or type(error).__name__
+        problems += not ok
+        lines.append(f"{'OK' if ok else 'PROBLEM'} - {name}: {text}")
+
+    title = f"Backups: {problems} PROBLEM(S)" if problems else "Backups: all OK"
+    report = "\n".join([title, "", *lines])
+    print(report)
+    if "--print" not in sys.argv[1:]:
+        subprocess.run(["/usr/local/sbin/backup-notify", "report"], input=report, text=True, check=True)
+
+
+if __name__ == "__main__":
+    main()

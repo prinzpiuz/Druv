@@ -60,7 +60,9 @@ install_config() {
     # Copied, not linked: root must not run files the druv user can change.
     install -d -o root -g root -m 700 "$CONFIG_DIR" "$SECRETS"
     install -o root -g root -m 600 "$HERE/profiles.yaml" "$HERE/excludes.txt" "$CONFIG_DIR/"
-    install -o root -g root -m 755 "$HERE/backup-dump" "$HERE/backup-notify" "$HERE/backup-restore-data" "$HERE/backup-smart" /usr/local/sbin/
+    install -o root -g root -m 755 "$HERE/backup-dump" "$HERE/backup-notify" "$HERE/backup-restore-data" "$HERE/backup-smart" "$HERE/backup-report" /usr/local/sbin/
+    install -o root -g root -m 644 "$HERE/backup-report.service" "$HERE/backup-report.timer" /etc/systemd/system/
+    systemctl daemon-reload
 
     local name
     for name in b2-druv b2-e470; do

@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily backup report to Telegram
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/backup-report
