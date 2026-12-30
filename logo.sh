@@ -1,6 +1,6 @@
 #!/bin/sh
 
-VERSION="3.34.0"
+VERSION="4.0.0"
 SUBTEXT="Setup Scripts For A Homelab"
 
 cat << EOF
