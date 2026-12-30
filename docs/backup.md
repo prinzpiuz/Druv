@@ -36,6 +36,7 @@ A new PostgreSQL **container** must be added to `PG_CONTAINERS` in `backup-dump`
 | Daily 01:00 | Dump databases, back up, apply retention |
 | Daily 06:30, 06:45 | Copy `druv` and `E470` to B2 |
 | Daily 07:30 | Back up movies, TV and audiobooks (`druv-media`) |
+| Daily 09:00 | Telegram report on all backups |
 | Sun 05:40, 06:10 | Prune and check the local `druv` repository |
 | Sun 09:30-10:00 | Retention and prune on B2 |
 | 3rd and 4th, 10:00 | Check 5% of the data on B2 |
@@ -94,7 +95,7 @@ Do the steps in order. Part 1 works without B2.
      b2 bucket create --lifecycle-rule \
        '{"daysFromHidingToDeleting": 30, "daysFromUploadingToHiding": null, "fileNamePrefix": ""}' \
        prinzpiuz-backup-$b allPrivate
-     b2 key create --bucket prinzpiuz-backup-$b backup-$b listBuckets,listFiles,readFiles,writeFiles
+     b2 key create --bucket prinzpiuz-backup-$b backup-$b listAllBucketNames,listBuckets,listFiles,readFiles,writeFiles
    done
    b2 account clear
    ```
@@ -133,7 +134,18 @@ Do the steps in order. Part 1 works without B2.
 
 ### Part 3: watch the watcher
 
-The server cannot report that it is down. Create three checks in an external monitor, for example [healthchecks.io](https://healthchecks.io), each with a period of 1 day and a grace time of 6 hours. Put the ping URLs in `notify.env`.
+**Daily report.** At 09:00 druv sends one Telegram message with the age of the newest backup in every repository, the laptop's included. Nothing runs on the laptop: druv only reads the repository. Try it, then turn it on:
+
+```bash
+sudo backup-report --print
+sudo systemctl enable --now backup-report.timer
+```
+
+A backup counts as late after 26 hours for the homelab and 36 hours for the laptop, which may be off at night. The B2 copies get more time. Change this in `BACKUPS` in `backup/host/backup-report`. If no message arrives, druv itself has a problem.
+
+The report shows that a backup was saved. It does not show whether the laptop's own prune and check jobs worked; the laptop reports those itself.
+
+**Is the server up?** The server cannot report that it is down. Create three checks in an external monitor, for example [healthchecks.io](https://healthchecks.io), each with a period of 1 day and a grace time of 6 hours. Put the ping URLs in `notify.env`.
 
 For disk health, add this line to `/etc/smartd.conf`, above any `DEVICESCAN` line. Then run `sudo systemctl restart smartmontools`.
 
