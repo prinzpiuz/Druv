@@ -50,17 +50,6 @@
           type: tailscale
           deviceid: nhJ5mxzyWt11CNTRL
           key: "{{HOMEPAGE_VAR_TAILSCALE_API_KEY}}"
-    - Backup Status:
-        icon: sh-backrest.svg
-        href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9898
-        ping: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9898
-        server: druv-docker
-        container: backrest
-        widget:
-          type: backrest
-          url: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:9898
-          username: "{{HOMEPAGE_VAR_RESTIC_USERNAME}}"
-          password: "{{HOMEPAGE_VAR_RESTIC_PASSWORD}}"
     - Uptime:
         icon: sh-uptime-kuma.svg
         href: http://{{HOMEPAGE_VAR_HOMELAB_IP}}:3001

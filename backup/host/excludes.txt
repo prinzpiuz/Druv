@@ -23,7 +23,6 @@
 /data/dawarich/dawarich_db_data
 
 # --- caches and logs, rebuilt by the apps ---
-/configs/backrest/cache
 /configs/jellyfin/cache
 /configs/jellyfin/log
 /configs/jellyfin/transcodes

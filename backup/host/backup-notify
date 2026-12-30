@@ -2,6 +2,7 @@
 # backup-notify fail       Telegram message about a failed resticprofile job.
 # backup-notify ok <job>   ping the external monitor for that job, if it has one.
 # backup-notify test       send a test message.
+# backup-notify checked <text>  message about a check that found no errors.
 # backup-notify report     send the text from stdin (used by backup-report).
 # backup-notify smart      called by smartd (docs/backup.md).
 #
@@ -43,12 +44,18 @@ Log: journalctl -u 'resticprofile-*' --since today"
         # raises its own alert when pings stop.
         [ -z "$url" ] || curl -fsS --max-time 20 --retry 5 -o /dev/null "$url" || true
         ;;
+    checked)
+        # The failure alert is separate, so a lost message must not turn a good
+        # check into a failed one.
+        telegram "Backup check OK on $(hostname)
+${2:-}: no errors found" || true
+        ;;
     report) telegram "$(cat)" ;;
     test) telegram "Backup alerts work on $(hostname)." ;;
     smart) telegram "Disk warning on $(hostname)
 ${SMARTD_MESSAGE:-no message}" ;;
     *)
-        echo "Usage: backup-notify fail | ok <job> | report | test | smart" >&2
+        echo "Usage: backup-notify fail | ok <job> | checked <text> | report | test | smart" >&2
         exit 2
         ;;
 esac

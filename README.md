@@ -123,16 +123,13 @@ How it works, its files and settings, and troubleshooting: [docs/music-sync.md](
 
 ---
 
-#### 🔒 Backup Stack
+#### 🔒 Backups
 
-* [Backup Compose File](backup/docker-compose.yml)
-* [env File](backup/.env.sample)
+The backups run on the host with [restic](https://restic.net/) and [resticprofile](https://creativeprojects.github.io/resticprofile/), not in Docker. They go to an external disk and to Backblaze B2, and report to Telegram.
 
-| Name | Description | Config |
-|------|-------------|--------|
-| [Backrest](https://github.com/garethgeorge/backrest) | Browse the restic repositories, monthly full check of the laptop's |  /configs |
-
-The backups themselves run on the host with resticprofile, not in Docker: see [docs/backup.md](docs/backup.md) and [docs/restore.md](docs/restore.md).
+* [Setup and daily use](docs/backup.md)
+* [Restore the server](docs/restore.md)
+* [Scripts and profiles](backup/host)
 
 ---
 

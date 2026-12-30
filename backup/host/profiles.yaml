@@ -6,7 +6,6 @@
 #   00:00 Sun and 02:00 daily  down_and_up.sh restarts every container (cron)
 #   03:00-03:45 daily          laptop backup       04:00-05:30 Sun  laptop prune, check
 #   00/06/12/18:00 daily       laptop notes        06:00 on the 1st laptop data check
-#   02:00 on the 15th          Backrest reads all of E470
 version: "1"
 global:
   restic-binary: /usr/local/bin/restic
@@ -75,12 +74,14 @@ druv:
   check:
     schedule: "Sun *-*-* 06:10:00"
     schedule-lock-wait: 1h
+    run-after: /usr/local/sbin/backup-notify checked 'Homelab, local disk (structure)'
 druv-full-check:
   inherit: local-base
   check:
     read-data: true
     schedule: "*-*-16 08:00:00"
     schedule-lock-wait: 1h
+    run-after: /usr/local/sbin/backup-notify checked 'Homelab, local disk (all data)'
 # ------------------------------------------------ large media, local disk only
 # A repository of its own, so that no B2 job can ever upload it. Do not add a
 # copy section here.
@@ -122,6 +123,7 @@ druv-media:
     read-data-subset: 10%
     schedule: "*-*-17 11:00:00"
     schedule-lock-wait: 3h
+    run-after: /usr/local/sbin/backup-notify checked 'Media, local disk (10% of data)'
 # ------------------------------------------------------- offsite copy: homelab
 druv-b2-copy:
   inherit: local-base
@@ -156,6 +158,24 @@ druv-b2:
     read-data-subset: 5%
     schedule: "*-*-03 10:00:00"
     schedule-lock-wait: 6h
+    run-after: /usr/local/sbin/backup-notify checked 'Homelab, B2 (5% of data)'
+# ------------------------------------------------- check of the laptop's backup
+# The laptop checks 5% each month over the network. This reads all of it, on
+# the machine that has the disk. Never on a Sunday morning, when the laptop
+# prunes: 10:00 is after that.
+e470-full-check:
+  inherit: base
+  repository: /mnt/system_backup/E470
+  password-file: /etc/resticprofile/secrets/e470.pass
+  lock: /run/lock/resticprofile-e470.lock
+  check:
+    read-data: true
+    # A lock written by root could not be read by the laptop, which logs in as
+    # the druv user, and would fail its backups.
+    no-lock: true
+    schedule: "*-*-15 10:00:00"
+    schedule-lock-wait: 1h
+    run-after: /usr/local/sbin/backup-notify checked 'Laptop, local disk (all data)'
 # -------------------------------------------------------- offsite copy: laptop
 # The laptop alone prunes the local E470 repository. Only read it here.
 e470-b2-copy:
@@ -213,3 +233,4 @@ e470-b2-check:
     read-data-subset: 5%
     schedule: "*-*-04 10:00:00"
     schedule-lock-wait: 6h
+    run-after: /usr/local/sbin/backup-notify checked 'Laptop, B2 (5% of data)'
