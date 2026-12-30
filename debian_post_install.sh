@@ -35,12 +35,9 @@ WARNINGS=0
 # - /data/postgres, /data/dawarich/dawarich_db_data, /data/couchdb: the
 #   database images create these and set their own owner and mode. Postgres
 #   refuses to start if its data folder is readable by others.
-# - /mnt/system_backup: the Backrest repository disk. Mount it yourself.
+# - /mnt/system_backup: the backup disk (docs/backup.md). Mount it yourself.
 CONFIG_DIRS=(
     /configs/audiobookshelf
-    /configs/backrest/cache
-    /configs/backrest/config
-    /configs/backrest/data
     /configs/bazarr
     /configs/beszel_agent_data
     /configs/beszel_server_data/beszel_data
@@ -276,7 +273,7 @@ check_prerequisites() {
         WARNINGS=$((WARNINGS + 1))
     fi
     if ! mountpoint -q /mnt/system_backup; then
-        warning_log "Warning: /mnt/system_backup is not a mount point. Mount the backup disk there before starting Backrest."
+        warning_log "Warning: /mnt/system_backup is not a mount point. Mount the backup disk there before you set up the backups (docs/backup.md)."
         WARNINGS=$((WARNINGS + 1))
     fi
     # Docker creates a missing bind-mount source as a folder, which breaks a

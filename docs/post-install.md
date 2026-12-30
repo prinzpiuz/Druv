@@ -60,7 +60,7 @@ These need a person. The script warns about the first three when they are missin
 | Item | Why it is left to you |
 |---|---|
 | `/dev/dri/renderD128` | Jellyfin maps the Intel GPU for transcoding. It comes from the kernel's `i915` driver. If it is missing, Jellyfin does not start. |
-| `/mnt/system_backup` | The Backrest backup repository (`BACKREST_REPO`). Mount the backup disk there, for example in `/etc/fstab`. |
+| `/mnt/system_backup` | The backup repositories, see [backup.md](backup.md). Mount the backup disk there, for example in `/etc/fstab`. |
 | `/data/BloTils_Data/BloTils.db`, `/configs/BloTils_Data/config.json` | BloTils mounts these as files. If they are missing, Docker creates folders with those names and BloTils breaks. Restore them from backup first. |
 | `/data/postgres`, `/data/dawarich/dawarich_db_data`, `/data/couchdb` | The database containers create these and set their own owner and mode. Postgres refuses to start if its data folder can be read by others, so the script does not touch them. |
 | `.env` values | Secrets and settings, such as passwords, API keys and the network subnet. |

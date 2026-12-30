@@ -1,6 +1,6 @@
 # linkding (bookmarks)
 
-[linkding](https://github.com/sissbruecker/linkding) is a self-hosted bookmark manager. It replaces Raindrop.io here, because Raindrop does not load on some Indian ISPs. linkding runs in the tools stack on port 9090, and Caddy publishes it at https://bookmarks.prinzpiuz.in. Its data (an SQLite database) is in `/configs/linkding`, which Backrest backs up.
+[linkding](https://github.com/sissbruecker/linkding) is a self-hosted bookmark manager. It replaces Raindrop.io here, because Raindrop does not load on some Indian ISPs. linkding runs in the tools stack on port 9090, and Caddy publishes it at https://bookmarks.prinzpiuz.in. Its data (an SQLite database) is in `/configs/linkding`, which is [backed up](../../docs/backup.md).
 
 ## What moves from Raindrop, and what does not
 

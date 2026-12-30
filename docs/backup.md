@@ -41,6 +41,7 @@ A new PostgreSQL **container** must be added to `PG_CONTAINERS` in `backup-dump`
 | Sun 09:30-10:00 | Retention and prune on B2 |
 | 3rd and 4th, 10:00 | Check 5% of the data on B2 |
 | Sun 11:00 | Prune `druv-media` |
+| 15th, 10:00 | Read and check all of the laptop's `E470` data |
 | 16th, 08:00 | Read and check all local `druv` data |
 | 17th, 11:00 | Check 10% of the `druv-media` data |
 
@@ -126,7 +127,7 @@ Do the steps in order. Part 1 works without B2.
    ```bash
    sudo resticprofile -n druv-b2-copy copy
    sudo resticprofile -n e470-b2-copy copy
-   for p in druv-b2-copy druv-b2 e470-b2-copy e470-b2-system e470-b2-notes e470-b2-check; do
+   for p in druv-b2-copy druv-b2 e470-b2-copy e470-b2-system e470-b2-notes e470-b2-check e470-full-check; do
      sudo resticprofile -n $p schedule
    done
    ```
@@ -145,6 +146,8 @@ A backup counts as late after 26 hours for the homelab and 36 hours for the lapt
 
 The report shows that a backup was saved. It does not show whether the laptop's own prune and check jobs worked; the laptop reports those itself.
 
+**Checks.** Every check sends a Telegram message, whether it found errors or not. The checks of the laptop's repository also run on druv.
+
 **Is the server up?** The server cannot report that it is down. Create three checks in an external monitor, for example [healthchecks.io](https://healthchecks.io), each with a period of 1 day and a grace time of 6 hours. Put the ping URLs in `notify.env`.
 
 For disk health, add this line to `/etc/smartd.conf`, above any `DEVICESCAN` line. Then run `sudo systemctl restart smartmontools`.
@@ -157,10 +160,7 @@ Add `-M test` to the end of the line to get a test message at the next restart. 
 
 ### Part 4: clean up
 
-Only after a restore test has worked:
-
-1. In Backrest, delete the plan that backs up `/homelab_volumes`. Until then both backups run, which is harmless.
-2. Delete `/mnt/system_backup/Media_Server`.
+Only after a restore test has worked, delete `/mnt/system_backup/Media_Server`.
 
 ## Secrets outside this backup
 
